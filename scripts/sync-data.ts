@@ -6,7 +6,7 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import Papa from 'papaparse';
-import { schemas, type Inhalte, type TabName } from '../src/lib/data/schema.ts';
+import { schemas, type Inhalte, type SyncErgebnis, type TabName } from '../src/lib/data/schema.ts';
 
 const wurzel = new URL('../', import.meta.url);
 const zielordner = new URL('src/lib/data/generated/', wurzel);
@@ -85,9 +85,11 @@ function pruefeZusammenhang({ orte, turniere, teilnehmerstand, partner }: Inhalt
 }
 
 async function main() {
-	// Verhindert, dass bei fehlender Konfiguration Beispieldaten live gehen.
-	if (!sheetId && process.env.CI) {
-		throw new Error('Repository-Variable GOOGLE_SHEET_ID ist nicht gesetzt.');
+	// Verhindert, dass bei fehlender Konfiguration versehentlich Beispieldaten live gehen.
+	if (!sheetId && process.env.CI && process.env.ENTWURF !== 'ja') {
+		throw new Error(
+			'Repository-Variable GOOGLE_SHEET_ID ist nicht gesetzt. Für einen Entwurf mit Platzhaltern ENTWURF auf „ja“ setzen.'
+		);
 	}
 
 	const gids: Record<TabName, string | null> = JSON.parse(
@@ -105,8 +107,13 @@ async function main() {
 	) as Inhalte;
 	pruefeZusammenhang(inhalte);
 
+	const ergebnis: SyncErgebnis = {
+		...inhalte,
+		entwurf: !sheetId,
+		stand: new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' })
+	};
 	await mkdir(zielordner, { recursive: true });
-	await writeFile(new URL('inhalte.json', zielordner), JSON.stringify(inhalte, null, '\t') + '\n');
+	await writeFile(new URL('inhalte.json', zielordner), JSON.stringify(ergebnis, null, '\t') + '\n');
 
 	const quelle = sheetId ? 'Google Sheet' : 'Beispieldaten (data/vorlage)';
 	console.log(`Inhalte aus ${quelle}: ${tabNamen.map((t) => `${t} ${inhalte[t].length}`).join(', ')}`);

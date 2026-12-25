@@ -1,4 +1,8 @@
-id,name,ort_id,datum,einlass,beginn,startgeld,max_teilnehmer,status,beschreibung,anmeldung_url,sichtbar
-buch,2. Buchi Pally Dartturnier,buch,,,,,,geplant,,,ja
-gerlenhofen,Dartturnier Gerlenhofen,gerlenhofen,,,,,,geplant,,,ja
-burgau,Dartturnier Burgau,burgau,,,,,,geplant,,,ja
+id,name,ort_id,datum,einlass,beginn,startgeld,max_teilnehmer,status,beschreibung,modus,anmeldung_url,sichtbar
+buch,2. Buchi Pally Dartturnier,buch,13.03.2027,14:00,15:00,18 €,70,anmeldung offen,"Ein Dartnachmittag und -abend für alle, die gerne Steeldart spielen. Die beste Dame bekommt einen eigenen Sachpreis.","Einzelturnier mit Gruppenphase und anschließender KO-Runde
+Hobby: 501 Double Out, nach Absprache auch Single Out
+Liga: 501 Double Out",,ja
+gerlenhofen,Dartturnier Gerlenhofen,gerlenhofen,12.06.2027,14:00,15:00,18 €,64,ausgebucht,Platzhalter: Hier steht ein kurzer Text zum Turnier in Gerlenhofen.,"Einzelturnier mit Gruppenphase und anschließender KO-Runde
+Hobby und Liga: 501 Double Out",,ja
+burgau,Dartturnier Burgau,burgau,09.10.2027,14:00,15:00,18 €,80,geplant,Platzhalter: Hier steht ein kurzer Text zum Turnier in Burgau.,"Einzelturnier mit Gruppenphase und anschließender KO-Runde
+Hobby und Liga: 501 Double Out",,ja

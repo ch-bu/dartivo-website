@@ -2,7 +2,7 @@
 
 Statische Webseite für die Dartivo-Dartturniere, gebaut mit SvelteKit und gehostet auf GitHub Pages. Die Inhalte kommen aus einem Google Sheet.
 
-Stand: Grundgerüst mit Platzhaltern. Die offenen Punkte stehen in [docs/anforderungen.md](docs/anforderungen.md).
+Stand: Entwurf mit Platzhaltern für das Feedback des Auftraggebers. Die offenen Punkte stehen in [docs/anforderungen.md](docs/anforderungen.md).
 
 ## So kommen die Daten auf die Seite
 
@@ -27,11 +27,16 @@ Ohne `GOOGLE_SHEET_ID` nutzt die Seite die Beispieldaten aus `data/vorlage`. Fü
 | --- | --- |
 | `src/routes` | Startseite und `/turniere/[id]` |
 | `src/lib/components` | `layout`, `sections` (Seitenabschnitte), `ui` (Bausteine) |
+| `src/app.css` | Farben, Schriften und Abstände |
 | `src/lib/data/schema.ts` | Datenmodell: ein Schema pro Tab |
 | `scripts/sync-data.ts` | Google Sheet → geprüftes JSON |
 | `data/vorlage` | CSV-Vorlagen für das Sheet, zugleich Beispieldaten |
 | `data/tabs.json` | Zuordnung Tab → `gid` |
 | `static/images` | Bilder der Orte und Logos der Partner |
+
+## Entwurf veröffentlichen
+
+Ohne Sheet bricht die Action ab, damit keine Beispieldaten versehentlich live gehen. Für einen Entwurf zum Zeigen die Repository-Variable `ENTWURF` auf `ja` setzen. Die Seite zeigt dann oben einen roten Hinweis und bittet Suchmaschinen, sie nicht aufzunehmen. Sobald `GOOGLE_SHEET_ID` gesetzt ist, verschwindet der Hinweis.
 
 ## Google Sheet einrichten
 
@@ -48,6 +53,8 @@ Hinweise zu den Spalten:
 - `sichtbar`: `nein` blendet eine Zeile aus.
 - `status`: `geplant`, `anmeldung offen`, `ausgebucht` oder `beendet`.
 - `ort_id` verweist auf die `id` im Tab `orte`, `turnier_id` auf die `id` im Tab `turniere`.
+- `modus`: eine Zeile pro Regel (Zeilenumbruch in der Zelle mit Alt/Option + Enter).
+- `anmeldung_url`: bleibt sie leer, öffnet der Anmeldeknopf eine E-Mail.
 - `bilder` und `logo`: Dateinamen aus `static/images/orte` bzw. `static/images/partner`, mehrere durch Komma getrennt.
 
 ## Teilnehmerstand automatisch übernehmen

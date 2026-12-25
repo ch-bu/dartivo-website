@@ -63,6 +63,7 @@ export const schemas = {
 			'muss geplant, anmeldung offen, ausgebucht oder beendet sein'
 		),
 		beschreibung: text,
+		modus: text,
 		anmeldung_url: optional(link)
 	}),
 	teilnehmerstand: z.object({ turnier_id: pflicht, hobby: anzahl, liga: anzahl, damen: anzahl }),
@@ -80,7 +81,15 @@ export const schemas = {
 export type TabName = keyof typeof schemas;
 export type Inhalte = { [T in TabName]: z.infer<(typeof schemas)[T]>[] };
 
-export type Einstellung = Inhalte['einstellungen'][number];
+/** Was der Sync schreibt: die Tabs plus Angaben zum Lauf. */
+export type SyncErgebnis = Inhalte & {
+	/** true, wenn die Inhalte aus data/vorlage stammen und nicht aus dem Sheet. */
+	entwurf: boolean;
+	/** Tag des Syncs, z. B. 2026-12-26 */
+	stand: string;
+};
+
+export type Einstellungen = Partial<Record<string, string>>;
 export type Ort = Inhalte['orte'][number];
 export type Turnier = Inhalte['turniere'][number];
 export type Teilnehmerstand = Inhalte['teilnehmerstand'][number];

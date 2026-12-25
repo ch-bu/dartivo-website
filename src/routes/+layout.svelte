@@ -1,16 +1,21 @@
 <script lang="ts">
+	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
+	import Entwurfshinweis from '#lib/components/layout/Entwurfshinweis.svelte';
 	import Footer from '#lib/components/layout/Footer.svelte';
 	import Header from '#lib/components/layout/Header.svelte';
 	import type { LayoutProps } from './$types';
 
-	let { children }: LayoutProps = $props();
+	let { data, children }: LayoutProps = $props();
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<meta name="theme-color" content="#131211" />
+	{#if data.entwurf}<meta name="robots" content="noindex" />{/if}
 </svelte:head>
 
+{#if data.entwurf}<Entwurfshinweis />{/if}
 <Header />
 <main>{@render children()}</main>
-<Footer />
+<Footer stand={data.stand} />

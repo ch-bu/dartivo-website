@@ -1,0 +1,105 @@
+@import '@fontsource-variable/sofia-sans';
+@import '@fontsource-variable/sofia-sans-extra-condensed';
+
+:root {
+	--schwarz: #131211;
+	--schwarz-hell: #2b2927;
+	--weiss: #fff;
+	--grau: #f1f1ef;
+	--linie: #d3d2ce;
+	--text: #1c1b1a;
+	--text-leise: #5b5855;
+	--gelb: #ffd02e;
+	--rot: #c51f2d;
+	--gruen: #0a6b43;
+
+	--schrift: 'Sofia Sans Variable', system-ui, sans-serif;
+	--schrift-titel: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+
+	--rand: clamp(1.125rem, 5vw, 3rem);
+	--breite: 70rem;
+	--abstand: clamp(3rem, 9vw, 6rem);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	scroll-behavior: smooth;
+}
+
+body {
+	margin: 0;
+	background: var(--weiss);
+	color: var(--text);
+	font: 400 1.0625rem/1.55 var(--schrift);
+}
+
+h1,
+h2,
+h3 {
+	margin: 0;
+	font-family: var(--schrift-titel);
+	font-weight: 850;
+	line-height: 0.95;
+	text-wrap: balance;
+}
+
+h1 {
+	font-size: clamp(3.25rem, 14vw, 7rem);
+	text-transform: uppercase;
+}
+
+h2 {
+	font-size: clamp(2.5rem, 9vw, 4rem);
+	text-transform: uppercase;
+}
+
+h3 {
+	font-size: 1.75rem;
+	line-height: 1;
+}
+
+p {
+	margin: 0;
+	max-width: 62ch;
+	text-wrap: pretty;
+}
+
+ul,
+dl,
+dd {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+a {
+	color: inherit;
+	text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+	outline: 3px solid var(--rot);
+	outline-offset: 3px;
+}
+
+.auf-dunkel :focus-visible {
+	outline-color: var(--gelb);
+}
+
+.inhalt {
+	max-width: calc(var(--breite) + 2 * var(--rand));
+	margin-inline: auto;
+	padding-inline: var(--rand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}

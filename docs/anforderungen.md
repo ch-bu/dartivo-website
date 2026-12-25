@@ -25,7 +25,7 @@ Quelle: https://sites.google.com/view/dartivo/startseite (Stand 25.12.2026)
 | Countdown | noch offen |
 | Teilnehmerstand (Google Apps Script, minütlich) | Tab `teilnehmerstand`, täglich |
 
-In `data/vorlage` stehen bisher nur Beispielzeilen, die Inhalte sind noch nicht vollständig übernommen.
+Speisekarte, FAQ und Partner sind in `data/vorlage` übernommen und sprachlich geglättet. Platzhalter sind: alle Termine, Startgeld und Teilnehmerzahlen, die Hallen in Gerlenhofen und Burgau, Fotos, Logos, Telefonnummer, Impressum und Datenschutz.
 
 ## Offen
 

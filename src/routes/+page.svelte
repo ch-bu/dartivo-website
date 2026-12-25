@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Faq from '#lib/components/sections/Faq.svelte';
+	import Hero from '#lib/components/sections/Hero.svelte';
 	import Kontakt from '#lib/components/sections/Kontakt.svelte';
 	import Partner from '#lib/components/sections/Partner.svelte';
 	import Turnierliste from '#lib/components/sections/Turnierliste.svelte';
@@ -10,11 +11,15 @@
 </script>
 
 <svelte:head>
-	<title>Dartivo</title>
+	<title>Dartivo – Steeldart-Turniere in Buch, Gerlenhofen und Burgau</title>
+	<meta
+		name="description"
+		content="Termine, Anmeldung und Infos zu den Steeldart-Turnieren von Dartivo in Buch, Gerlenhofen und Burgau."
+	/>
 </svelte:head>
 
-<h1>Dartivo</h1>
-<Turnierliste turniere={data.turniere} />
+<Hero naechstes={data.naechstes} orte={data.orte} einstellungen={data.einstellungen} />
+<Turnierliste turniere={data.turniere} orte={data.orte} staende={data.teilnehmerstand} />
 <Partner partner={data.partner} />
 <Verpflegung speisen={data.speisen} />
 <Faq eintraege={data.faq} />
