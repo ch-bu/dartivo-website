@@ -4,7 +4,7 @@
 
 - Drei Turniere: Buch, Gerlenhofen und Burgau
 - Turnierinfos und Bilder der Location je Turnier
-- Darstellung der Werbepartner
+- Darstellung der Werbepartner auf den Turnierseiten, nicht auf der Startseite
 - Statische Seite auf GitHub Pages, Inhalte einfach pflegbar, täglicher Build
 - Svelte mit Modulen und Komponenten
 - Teilnehmerstand wird einmal täglich aktualisiert (Tab `teilnehmerstand`), keine Live-Einbindung. Die Zahlen kommen automatisch aus der Anmeldeliste (siehe README). Die Seite zeigt dazu das Datum des Stands.

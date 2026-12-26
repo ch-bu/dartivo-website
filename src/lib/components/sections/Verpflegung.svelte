@@ -9,6 +9,7 @@
 <Section
 	id="essen"
 	titel="Essen und Trinken"
+	ton="grau"
 	einleitung="Warme und kalte Speisen gibt es am Abend von der Metzgerei Thoma, Getränke den ganzen Tag von der Schloßbrauerei Autenried. Bezahlt wird vor Ort."
 >
 	<dl>

@@ -5,7 +5,7 @@
 	let { eintraege }: { eintraege: FaqEintrag[] } = $props();
 </script>
 
-<Section id="fragen" titel="Fragen und Antworten" ton="grau">
+<Section id="fragen" titel="Fragen und Antworten">
 	{#each eintraege as { frage, antwort } (frage)}
 		<details>
 			<summary>{frage}</summary>
