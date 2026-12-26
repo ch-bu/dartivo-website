@@ -25,16 +25,6 @@ export const heute = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'E
 export const tageBis = (datum: string) =>
 	Math.round((Date.parse(datum) - Date.parse(heute())) / 86_400_000);
 
-/** Das nächste Turnier mit Termin, sonst das erste ohne. */
-export function naechstesTurnier(turniere: Turnier[], ab: string): Turnier | undefined {
-	const offen = turniere.filter((t) => t.status !== 'beendet');
-	return (
-		offen
-			.filter((t) => t.datum && t.datum >= ab)
-			.sort((a, b) => a.datum!.localeCompare(b.datum!))[0] ?? offen.find((t) => !t.datum)
-	);
-}
-
 export const statusText: Record<Turnier['status'], string> = {
 	geplant: 'Anmeldung öffnet bald',
 	'anmeldung offen': 'Anmeldung offen',

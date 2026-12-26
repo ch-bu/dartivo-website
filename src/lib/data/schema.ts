@@ -1,9 +1,23 @@
 /**
- * Datenmodell der Seite: ein Schema pro Tab im Google Sheet.
- * Wird nur vom Sync-Skript ausgeführt. In Komponenten bitte nur die Typen
+ * Datenmodell der Seite: ein Eintrag pro Tab in der Google-Tabelle „Inhalte“.
+ * Wird nur von den Skripten ausgeführt. In Komponenten bitte nur die Typen
  * importieren (`import type`), damit zod nicht im Browser-Bundle landet.
  */
 import { z } from 'zod';
+
+/** „Bäckerei Brenner“ → „baeckerei-brenner“. Für Verweise, Adressen und Dateinamen. */
+export const kennung = (name: string) =>
+	name
+		.normalize('NFC')
+		.toLowerCase()
+		.replaceAll('ä', 'ae')
+		.replaceAll('ö', 'oe')
+		.replaceAll('ü', 'ue')
+		.replaceAll('ß', 'ss')
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
 
 const pflicht = z.string().min(1, 'darf nicht leer sein');
 const text = z.string().transform((wert) => wert || null);
@@ -12,10 +26,10 @@ const text = z.string().transform((wert) => wert || null);
 const optional = <T extends z.ZodType>(schema: T) =>
 	z.preprocess((wert) => (wert === '' ? null : wert), schema.nullable());
 
-/** Kennung für Verweise und Adressen, z. B. /turniere/buch */
-const id = z
-	.string()
-	.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten');
+const verweis = pflicht.transform(kennung).pipe(z.string().min(1, 'braucht Buchstaben oder Ziffern'));
+
+/** Leer bedeutet: gilt für alle Events. Mehrere durch Komma getrennt. */
+const turnierauswahl = z.string().transform((wert) => wert.split(',').map(kennung).filter(Boolean));
 
 /** Akzeptiert 21.11.2026 oder 2026-11-21 und liefert immer 2026-11-21. */
 const datum = z
@@ -38,64 +52,145 @@ const link = z
 	.transform((wert) => (/^[a-z]+:/i.test(wert) ? wert : `https://${wert}`))
 	.pipe(z.url({ protocol: /^https?$/, error: 'ist keine gültige Webadresse' }));
 
-/** Dateinamen, durch Komma getrennt. */
-const dateien = z.string().transform((wert) =>
-	wert
-		.split(',')
-		.map((name) => name.trim())
-		.filter(Boolean)
-);
+/**
+ * `titel` heißt der Tab, `spalten` ordnet unseren Feldern die Überschriften zu.
+ * Zwei Felder dürfen dieselbe Spalte lesen, z. B. den Namen und die Kennung daraus.
+ */
+const tab = <T extends z.ZodRawShape>(
+	titel: string,
+	spalten: { [K in keyof T]: string },
+	schema: z.ZodObject<T>
+) => ({ titel, spalten, schema });
 
-export const schemas = {
-	einstellungen: z.object({ schluessel: pflicht, wert: z.string() }),
-	orte: z.object({ id, name: pflicht, adresse: text, beschreibung: text, bilder: dateien }),
-	turniere: z.object({
-		id,
-		name: pflicht,
-		ort_id: pflicht,
-		datum: optional(datum),
-		einlass: optional(uhrzeit),
-		beginn: optional(uhrzeit),
-		startgeld: text,
-		max_teilnehmer: optional(anzahl),
-		status: z.enum(
-			['geplant', 'anmeldung offen', 'ausgebucht', 'beendet'],
-			'muss geplant, anmeldung offen, ausgebucht oder beendet sein'
-		),
-		beschreibung: text,
-		modus: text,
-		verpflegung: text,
-		anmeldung_url: optional(link),
-		darthelfer_url: optional(link)
-	}),
-	teilnehmerstand: z.object({ turnier_id: pflicht, hobby: anzahl, liga: anzahl, damen: anzahl }),
-	partner: z.object({
-		name: pflicht,
-		adresse: text,
-		telefon: text,
-		website: optional(link),
-		logo: text
-	}),
-	faq: z.object({ frage: pflicht, antwort: pflicht }),
-	// turnier_id leer: Das Gericht gibt es bei allen Turnieren.
-	speisen: z.object({ turnier_id: text, kategorie: pflicht, gericht: pflicht })
+export const tabs = {
+	turniere: tab(
+		'Events',
+		{
+			id: 'Event',
+			name: 'Event',
+			ort_id: 'Ort',
+			datum: 'Datum',
+			einlass: 'Einlass',
+			beginn: 'Beginn',
+			startgeld: 'Startgeld',
+			max_teilnehmer: 'Plätze',
+			status: 'Status',
+			beschreibung: 'Beschreibung',
+			modus: 'Spielmodus',
+			verpflegung: 'Text zum Essen',
+			anmeldung_url: 'Link zur Anmeldung',
+			darthelfer_url: 'Link zu Darthelfer'
+		},
+		z.object({
+			id: verweis,
+			name: pflicht,
+			ort_id: verweis,
+			datum: optional(datum),
+			einlass: optional(uhrzeit),
+			beginn: optional(uhrzeit),
+			startgeld: text,
+			max_teilnehmer: optional(anzahl),
+			status: z.enum(
+				['geplant', 'anmeldung offen', 'ausgebucht', 'beendet'],
+				'muss geplant, anmeldung offen, ausgebucht oder beendet sein'
+			),
+			beschreibung: text,
+			modus: text,
+			verpflegung: text,
+			anmeldung_url: optional(link),
+			darthelfer_url: optional(link)
+		})
+	),
+	orte: tab(
+		'Orte',
+		{ id: 'Ort', ort: 'Ort', name: 'Name der Halle', adresse: 'Adresse', beschreibung: 'Beschreibung' },
+		z.object({ id: verweis, ort: pflicht, name: pflicht, adresse: text, beschreibung: text })
+	),
+	partner: tab(
+		'Partner',
+		{
+			name: 'Partner',
+			adresse: 'Adresse',
+			telefon: 'Telefon',
+			website: 'Webseite',
+			turniere: 'Nur bei Event'
+		},
+		z.object({
+			name: pflicht,
+			adresse: text,
+			telefon: text,
+			website: optional(link),
+			turniere: turnierauswahl
+		})
+	),
+	anmeldungen: tab(
+		'Anmeldungen',
+		{ turnier_id: 'Event', hobby: 'Hobby', liga: 'Liga', damen: 'Damen' },
+		z.object({ turnier_id: verweis, hobby: anzahl, liga: anzahl, damen: anzahl })
+	),
+	essen: tab(
+		'Essen',
+		{ kategorie: 'Kategorie', gericht: 'Gericht', turniere: 'Nur bei Event' },
+		z.object({ kategorie: pflicht, gericht: pflicht, turniere: turnierauswahl })
+	),
+	fragen: tab(
+		'Fragen',
+		{ frage: 'Frage', antwort: 'Antwort' },
+		z.object({ frage: pflicht, antwort: pflicht })
+	),
+	allgemein: tab(
+		'Allgemein',
+		{ angabe: 'Angabe', wert: 'Wert' },
+		z.object({ angabe: pflicht, wert: z.string() })
+	)
 };
 
-export type TabName = keyof typeof schemas;
-export type Inhalte = { [T in TabName]: z.infer<(typeof schemas)[T]>[] };
+/** Zusätzliche Spalte in allen Tabs, die Zeilen vorübergehend verbergen können. */
+export const AUSBLENDEN = 'Ausblenden';
 
-/** Was der Sync schreibt: die Tabs plus Angaben zum Lauf. */
-export type SyncErgebnis = Inhalte & {
-	/** true, wenn die Inhalte aus data/vorlage stammen und nicht aus dem Sheet. */
-	entwurf: boolean;
+/** Tab „Allgemein“: feste Zeilen, hier als Felder. */
+export const angaben = {
+	email: 'E-Mail',
+	telefon: 'Telefon',
+	whatsapp: 'WhatsApp-Kanal',
+	instagram: 'Instagram',
+	facebook: 'Facebook',
+	hinweis: 'Hinweis auf der Startseite',
+	entwurf: 'Entwurfshinweis anzeigen'
+};
+export const einstellungenSchema = z.object({
+	email: optional(z.email('ist keine gültige E-Mail-Adresse')),
+	telefon: text,
+	whatsapp: optional(link),
+	instagram: optional(link),
+	facebook: optional(link),
+	hinweis: text,
+	entwurf: z.enum(['ja', 'nein'], 'muss ja oder nein sein').transform((wert) => wert === 'ja')
+}) satisfies z.ZodObject<Record<keyof typeof angaben, z.ZodType>>;
+
+export type TabName = keyof typeof tabs;
+export type Zeilen = { [T in TabName]: z.infer<(typeof tabs)[T]['schema']>[] };
+
+/** Bildpfade relativ zu static/images, aus dem Drive-Ordner „Orte/<Ort>/<Event>“. */
+export type Turnier = Zeilen['turniere'][number] & { bilder: string[] };
+/** Bilder direkt aus dem Drive-Ordner „Orte/<Ort>“. */
+export type Ort = Zeilen['orte'][number] & { bilder: string[] };
+/** Logo aus dem Drive-Ordner „Partner-Logos“. */
+export type Partner = Zeilen['partner'][number] & { logo: string | null };
+export type Anmeldestand = Zeilen['anmeldungen'][number];
+export type Gericht = Zeilen['essen'][number];
+export type FaqEintrag = Zeilen['fragen'][number];
+export type Einstellungen = z.infer<typeof einstellungenSchema>;
+
+/** Was der Sync schreibt und die Seiten lesen. */
+export interface Inhalte {
+	turniere: Turnier[];
+	orte: Ort[];
+	partner: Partner[];
+	anmeldungen: Anmeldestand[];
+	essen: Gericht[];
+	fragen: FaqEintrag[];
+	einstellungen: Einstellungen;
 	/** Tag des Syncs, z. B. 2026-12-26 */
 	stand: string;
-};
-
-export type Einstellungen = Partial<Record<string, string>>;
-export type Ort = Inhalte['orte'][number];
-export type Turnier = Inhalte['turniere'][number];
-export type Teilnehmerstand = Inhalte['teilnehmerstand'][number];
-export type Partner = Inhalte['partner'][number];
-export type FaqEintrag = Inhalte['faq'][number];
-export type Speise = Inhalte['speisen'][number];
+}

@@ -23,5 +23,6 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-# Aus Google Sheets erzeugt (npm run sync)
+# Aus Google Drive erzeugt (npm run sync)
+/static/images/generiert
 /src/lib/data/generated

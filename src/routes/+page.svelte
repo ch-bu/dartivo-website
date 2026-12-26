@@ -6,17 +6,35 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const ueberschrift = $derived(data.ortsnamen ? `Steeldart in ${data.ortsnamen}` : 'Steeldart');
 </script>
 
 <svelte:head>
-	<title>Dartivo – Steeldart-Turniere in Buch, Gerlenhofen und Burgau</title>
-	<meta
-		name="description"
-		content="Termine, Anmeldung und Infos zu den Steeldart-Turnieren von Dartivo in Buch, Gerlenhofen und Burgau."
-	/>
+	<title>Dartivo – {ueberschrift}</title>
+	<meta name="description" content="{ueberschrift}: Termine, Anmeldung und Infos zu den Turnieren von Dartivo." />
 </svelte:head>
 
-<Hero naechstes={data.naechstes} orte={data.orte} einstellungen={data.einstellungen} />
-<Turnierliste turniere={data.turniere} orte={data.orte} staende={data.teilnehmerstand} />
-<Faq eintraege={data.faq} />
+<Hero
+	{ueberschrift}
+	naechstes={data.kommende[0]}
+	orte={data.orte}
+	einstellungen={data.einstellungen}
+/>
+<Turnierliste
+	id="turniere"
+	titel="Turniere"
+	turniere={data.kommende}
+	orte={data.orte}
+	staende={data.anmeldungen}
+	leer="Das nächste Turnier wird gerade geplant."
+/>
+{#if data.vergangene.length}
+	<Turnierliste
+		id="vergangene"
+		titel="Vergangene Turniere"
+		turniere={data.vergangene}
+		orte={data.orte}
+	/>
+{/if}
+<Faq eintraege={data.fragen} />
 <Kontakt einstellungen={data.einstellungen} />

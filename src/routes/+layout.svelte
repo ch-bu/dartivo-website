@@ -12,10 +12,10 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 	<meta name="theme-color" content="#131211" />
-	{#if data.entwurf}<meta name="robots" content="noindex" />{/if}
+	{#if data.einstellungen.entwurf}<meta name="robots" content="noindex" />{/if}
 </svelte:head>
 
-{#if data.entwurf}<Entwurfshinweis />{/if}
+{#if data.einstellungen.entwurf}<Entwurfshinweis />{/if}
 <Header />
 <main>{@render children()}</main>
 <Footer stand={data.stand} />

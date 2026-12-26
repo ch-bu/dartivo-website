@@ -1,4 +1,4 @@
-id,name,adresse,beschreibung,bilder
-buch,Dorfstadl Buch,"Untere Straße 8, 89290 Buch",Hier fand im November 2026 das erste Buchi Pally Dartturnier statt.,
-gerlenhofen,Halle in Gerlenhofen,,"Platzhalter: Hier steht eine kurze Beschreibung der Halle, zum Beispiel zu Parkplätzen und Zugang.",
-burgau,Halle in Burgau,,"Platzhalter: Hier steht eine kurze Beschreibung der Halle, zum Beispiel zu Parkplätzen und Zugang.",
+Ort,Name der Halle,Adresse,Beschreibung
+Buch,Dorfstadl Buch,"Untere Straße 8, 89290 Buch",Hier fand im November 2026 das erste Buchi Pally Dartturnier statt.
+Gerlenhofen,Halle in Gerlenhofen,,"Platzhalter: Hier steht eine kurze Beschreibung der Halle, zum Beispiel zu Parkplätzen und Zugang."
+Burgau,Halle in Burgau,,"Platzhalter: Hier steht eine kurze Beschreibung der Halle, zum Beispiel zu Parkplätzen und Zugang."

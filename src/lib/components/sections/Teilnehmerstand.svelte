@@ -1,10 +1,10 @@
 <script lang="ts">
 	import Section from '#lib/components/ui/Section.svelte';
 	import { datumKurz } from '#lib/data/anzeige.ts';
-	import type { Teilnehmerstand } from '#lib/data/schema.ts';
+	import type { Anmeldestand } from '#lib/data/schema.ts';
 
 	interface Props {
-		stand: Teilnehmerstand;
+		stand: Anmeldestand;
 		max: number | null;
 		datum: string;
 	}

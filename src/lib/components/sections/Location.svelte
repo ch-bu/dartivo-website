@@ -19,7 +19,7 @@
 	</p>
 	<div class="bilder">
 		{#each ort.bilder as datei, i (datei)}
-			<Bild datei="orte/{datei}" alt="{ort.name}, Bild {i + 1}" />
+			<Bild {datei} alt="{ort.name}, Bild {i + 1}" />
 		{:else}
 			{#each platzhalter as alt (alt)}<Bild {alt} />{/each}
 		{/each}

@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # Täglich 03:17 UTC (04:17 Uhr Winterzeit, 05:17 Uhr Sommerzeit)
-    - cron: '17 3 * * *'
+    # Täglich kurz nach 4 Uhr deutscher Zeit; zur vollen Stunde verspäten sich Läufe eher
+    - cron: '7 4 * * *'
+      timezone: 'Europe/Berlin'
   # Knopf „Run workflow“ im Actions-Tab für sofortige Aktualisierung
   workflow_dispatch:
 
@@ -31,9 +32,7 @@ jobs:
       - name: Inhalte holen und Seite bauen
         run: npm run build
         env:
-          GOOGLE_SHEET_ID: ${{ vars.GOOGLE_SHEET_ID }}
-          # „ja“ veröffentlicht ohne Sheet einen gekennzeichneten Entwurf
-          ENTWURF: ${{ vars.ENTWURF }}
+          GOOGLE_DIENSTKONTO: ${{ secrets.DARTIVO_MARKUS }}
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - run: npm run check
       - uses: actions/upload-pages-artifact@v5

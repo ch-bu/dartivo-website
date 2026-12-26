@@ -1,124 +1,185 @@
 /**
- * Holt alle Tabs aus dem Google Sheet, prüft sie und schreibt
- * src/lib/data/generated/inhalte.json. Bei einem Fehler bricht der Build ab,
- * die zuletzt veröffentlichte Seite bleibt dann unverändert online.
+ * Holt die Inhalte aus Google Drive, prüft sie und schreibt
+ * src/lib/data/generated/inhalte.json sowie die Bilder. Bei einem Fehler bricht
+ * der Build ab, die zuletzt veröffentlichte Seite bleibt dann unverändert online.
  */
-import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import Papa from 'papaparse';
-import { schemas, type Inhalte, type SyncErgebnis, type TabName } from '../src/lib/data/schema.ts';
+import {
+	AUSBLENDEN,
+	angaben,
+	einstellungenSchema,
+	kennung,
+	tabs,
+	type Inhalte,
+	type TabName,
+	type Zeilen
+} from '../src/lib/data/schema.ts';
+import { holeFotos, holeLogos, leereBilder } from './bilder.ts';
+import { Google, ladeDienstkonto, type DriveDatei } from './google.ts';
 
 const wurzel = new URL('../', import.meta.url);
 const zielordner = new URL('src/lib/data/generated/', wurzel);
-const sheetId = process.env.GOOGLE_SHEET_ID?.trim();
-const tabNamen = Object.keys(schemas) as TabName[];
+const tabNamen = Object.keys(tabs) as TabName[];
+type Zellen = Record<TabName, string[][]>;
 
-async function ladeCsv(tab: TabName, gid: string | null): Promise<string> {
-	if (!sheetId) return readFile(new URL(`data/vorlage/${tab}.csv`, wurzel), 'utf8');
-	if (gid === null) throw new Error(`${tab}: In data/tabs.json fehlt die gid.`);
-
-	const url = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
-	const antwort = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-	// Nicht freigegebene Sheets liefern eine HTML-Anmeldeseite statt CSV.
-	if (!antwort.ok || !antwort.headers.get('content-type')?.includes('text/csv')) {
-		throw new Error(
-			`${tab}: Sheet nicht lesbar (HTTP ${antwort.status}). Freigabe „Jeder mit dem Link“ und gid prüfen.`
-		);
-	}
-	return antwort.text();
+async function ladeVorlage(): Promise<Zellen> {
+	const eintraege = tabNamen.map(async (tab) => {
+		const csv = await readFile(new URL(`data/vorlage/${tabs[tab].titel.toLowerCase()}.csv`, wurzel), 'utf8');
+		return [tab, Papa.parse<string[]>(csv).data];
+	});
+	return Object.fromEntries(await Promise.all(eintraege));
 }
 
-function pruefe(tab: TabName, csv: string) {
-	const { data, meta } = Papa.parse<Record<string, string>>(csv, {
-		header: true,
-		skipEmptyLines: 'greedy',
-		transformHeader: (name) => name.trim().toLowerCase(),
-		transform: (wert) => wert.trim()
-	});
+async function ladeTabelle(google: Google, inhaltDesOrdners: DriveDatei[]): Promise<Zellen> {
+	const tabelle = inhaltDesOrdners.find(
+		(d) => d.name.trim() === 'Inhalte' && d.mimeType === 'application/vnd.google-apps.spreadsheet'
+	);
+	if (!tabelle) throw new Error('Im Drive-Ordner fehlt die Google-Tabelle „Inhalte“.');
+	const titel = tabNamen.map((tab) => tabs[tab].titel);
+	try {
+		const zellen = await google.zellen(tabelle.id, titel);
+		return Object.fromEntries(tabNamen.map((tab, i) => [tab, zellen[i]])) as Zellen;
+	} catch (fehler) {
+		if (String(fehler).includes('Unable to parse range')) {
+			throw new Error(`Ein Tab fehlt oder wurde umbenannt. Erwartet werden: ${titel.join(', ')}.`);
+		}
+		throw fehler;
+	}
+}
 
-	const fehlend = Object.keys(schemas[tab].shape).filter((s) => !meta.fields?.includes(s));
-	if (fehlend.length) throw new Error(`${tab}: Spalten fehlen: ${fehlend.join(', ')}`);
+/** Fehler ohne Dopplungen, falls zwei Felder dieselbe Spalte lesen. */
+type Fehler = Set<string>;
 
-	const fehler: string[] = [];
-	const zeilen: unknown[] = [];
-	data.forEach((zeile, i) => {
-		if (zeile.sichtbar?.toLowerCase() === 'nein') return;
-		const ergebnis = schemas[tab].safeParse(zeile);
-		if (ergebnis.success) zeilen.push(ergebnis.data);
+/** Prüft einen Tab und sammelt alle Fehler mit Zeilennummer. */
+function pruefe<T extends TabName>(
+	tab: T,
+	zellen: string[][],
+	fehler: Fehler,
+	verborgen: Set<string>
+): Zeilen[T] {
+	const { titel, schema } = tabs[tab];
+	const spalten = Object.entries(tabs[tab].spalten) as [string, string][];
+	const kopf = (zellen[0] ?? []).map((name) => name.trim());
+
+	const fehlend = spalten.map(([, name]) => name).filter((name) => !kopf.includes(name));
+	if (fehlend.length) {
+		fehler.add(`Tab „${titel}“: Es fehlen die Spalten ${fehlend.join(', ')}.`);
+		return [] as unknown as Zeilen[T];
+	}
+
+	const ergebnis: unknown[] = [];
+	zellen.slice(1).forEach((zeile, i) => {
+		const wert = (name: string) => (zeile[kopf.indexOf(name)] ?? '').trim();
+		const eintrag = Object.fromEntries(spalten.map(([feld, name]) => [feld, wert(name)]));
+		if (Object.values(eintrag).every((w) => !w)) return;
+		if (/^(true|wahr|ja|x)$/i.test(wert(AUSBLENDEN))) {
+			if (tab === 'turniere') verborgen.add(kennung(eintrag.id));
+			return;
+		}
+
+		const geprueft = schema.safeParse(eintrag);
+		if (geprueft.success) ergebnis.push(geprueft.data);
 		else
-			for (const { path, message } of ergebnis.error.issues) {
-				const spalte = String(path[0]);
-				fehler.push(`${tab}, Eintrag ${i + 1}, Spalte „${spalte}“: „${zeile[spalte] ?? ''}“ ${message}`);
+			for (const { path, message } of geprueft.error.issues) {
+				const feld = String(path[0]);
+				const name = spalten.find(([f]) => f === feld)?.[1];
+				fehler.add(`Tab „${titel}“, Zeile ${i + 2}, ${name}: „${eintrag[feld]}“ ${message}.`);
 			}
 	});
-	if (fehler.length) throw new Error(fehler.join('\n'));
-	return zeilen;
+	return ergebnis as Zeilen[T];
 }
 
-/** Prüft, was ein einzelner Tab nicht wissen kann: Verweise, doppelte ids, Bilddateien. */
-function pruefeZusammenhang({ orte, turniere, teilnehmerstand, partner, speisen }: Inhalte) {
-	const fehler: string[] = [];
-	const ortIds = orte.map((o) => o.id);
-	const turnierIds = turniere.map((t) => t.id);
+function pruefeEinstellungen(zeilen: Zeilen['allgemein'], fehler: Fehler) {
+	const werte = Object.fromEntries(
+		Object.entries(angaben).map(([feld, name]) => [
+			feld,
+			zeilen.find((z) => z.angabe === name)?.wert ?? ''
+		])
+	);
+	const geprueft = einstellungenSchema.safeParse(werte);
+	if (geprueft.success) return geprueft.data;
+	for (const { path, message } of geprueft.error.issues) {
+		const feld = path[0] as keyof typeof angaben;
+		fehler.add(`Tab „Allgemein“, ${angaben[feld]}: „${werte[feld]}“ ${message}.`);
+	}
+}
 
-	for (const [tab, ids] of [['orte', ortIds], ['turniere', turnierIds]] as const) {
+/** Prüft, was ein einzelner Tab nicht wissen kann: Verweise und doppelte Namen. */
+function pruefeZusammenhang(zeilen: Zeilen, fehler: Fehler, verborgen: Set<string>) {
+	const orte = zeilen.orte.map((o) => o.id);
+	const turniere = zeilen.turniere.map((t) => t.id);
+
+	for (const [titel, ids] of [['Orte', orte], ['Events', turniere]] as const) {
 		for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) {
-			fehler.push(`${tab}: id „${id}“ kommt mehrfach vor`);
+			fehler.add(`Tab „${titel}“: „${id}“ kommt mehrfach vor.`);
 		}
 	}
-	for (const t of turniere) {
-		if (!ortIds.includes(t.ort_id)) fehler.push(`turniere, „${t.id}“: Ort „${t.ort_id}“ fehlt im Tab orte`);
-	}
-	for (const [tab, zeilen] of [['teilnehmerstand', teilnehmerstand], ['speisen', speisen]] as const) {
-		for (const id of new Set(zeilen.map((z) => z.turnier_id))) {
-			// Kein Abbruch: Das Turnier kann absichtlich auf „sichtbar = nein“ stehen.
-			if (id && !turnierIds.includes(id)) console.warn(`${tab}: kein sichtbares Turnier „${id}“`);
+	for (const t of zeilen.turniere) {
+		if (!orte.includes(t.ort_id)) {
+			fehler.add(`Tab „Events“, ${t.name}: Der Ort „${t.ort_id}“ fehlt im Tab „Orte“.`);
 		}
 	}
-
-	const bilder = [
-		...orte.flatMap((o) => o.bilder.map((datei) => `orte/${datei}`)),
-		...partner.flatMap((p) => (p.logo ? [`partner/${p.logo}`] : []))
-	];
-	for (const bild of bilder) {
-		if (!existsSync(new URL(`static/images/${bild}`, wurzel))) fehler.push(`Bild fehlt: static/images/${bild}`);
+	const verweise = {
+		Anmeldungen: zeilen.anmeldungen.map((a) => a.turnier_id),
+		Essen: zeilen.essen.flatMap((e) => e.turniere),
+		Partner: zeilen.partner.flatMap((p) => p.turniere)
+	};
+	for (const [titel, ids] of Object.entries(verweise)) {
+		for (const id of new Set(ids)) {
+			if (!turniere.includes(id) && !verborgen.has(id)) {
+				fehler.add(`Tab „${titel}“: Das Event „${id}“ fehlt im Tab „Events“. Wurde es umbenannt?`);
+			}
+		}
 	}
-	if (fehler.length) throw new Error(fehler.join('\n'));
 }
 
 async function main() {
-	// Verhindert, dass bei fehlender Konfiguration versehentlich Beispieldaten live gehen.
-	if (!sheetId && process.env.CI && process.env.ENTWURF !== 'ja') {
-		throw new Error(
-			'Repository-Variable GOOGLE_SHEET_ID ist nicht gesetzt. Für einen Entwurf mit Platzhaltern ENTWURF auf „ja“ setzen.'
-		);
-	}
+	const konto = ladeDienstkonto();
+	// Verhindert, dass bei fehlender Konfiguration Beispieldaten live gehen.
+	if (!konto && process.env.CI) throw new Error('Das Secret mit dem Dienstkonto ist nicht gesetzt.');
 
-	const gids: Record<TabName, string | null> = JSON.parse(
-		await readFile(new URL('data/tabs.json', wurzel), 'utf8')
-	);
-	const ergebnisse = await Promise.allSettled(
-		tabNamen.map(async (tab) => [tab, pruefe(tab, await ladeCsv(tab, gids[tab]))] as const)
-	);
+	const google = konto && (await Google.anmelden(konto));
+	const { ordner } = JSON.parse(await readFile(new URL('data/drive.json', wurzel), 'utf8'));
+	const imOrdner = google ? await google.liste(ordner) : [];
+	const zellen = google ? await ladeTabelle(google, imOrdner) : await ladeVorlage();
 
-	const fehler = ergebnisse.flatMap((e) => (e.status === 'rejected' ? [e.reason.message] : []));
-	if (fehler.length) throw new Error(fehler.join('\n'));
+	const fehler: Fehler = new Set();
+	const verborgen = new Set<string>();
+	const zeilen = Object.fromEntries(
+		tabNamen.map((tab) => [tab, pruefe(tab, zellen[tab], fehler, verborgen)])
+	) as unknown as Zeilen;
+	const einstellungen = pruefeEinstellungen(zeilen.allgemein, fehler);
+	if (!fehler.size) pruefeZusammenhang(zeilen, fehler, verborgen);
+	if (fehler.size || !einstellungen) throw new Error([...fehler].join('\n'));
 
-	const inhalte = Object.fromEntries(
-		ergebnisse.flatMap((e) => (e.status === 'fulfilled' ? [e.value] : []))
-	) as Inhalte;
-	pruefeZusammenhang(inhalte);
+	await leereBilder();
+	const unterordner = (name: string) => imOrdner.find((d) => d.name.trim() === name)?.id;
+	const [fotos, logos] = google
+		? await Promise.all([
+				holeFotos(google, unterordner('Orte'), zeilen.orte.map((o) => o.id), zeilen.turniere),
+				holeLogos(google, unterordner('Partner-Logos'), zeilen.partner.map((p) => p.name))
+			])
+		: [{ orte: new Map<string, string[]>(), events: new Map<string, string[]>() }, new Map<string, string>()];
 
-	const ergebnis: SyncErgebnis = {
-		...inhalte,
-		entwurf: !sheetId,
+	const { anmeldungen, essen, fragen } = zeilen;
+	const inhalte: Inhalte = {
+		turniere: zeilen.turniere.map((t) => ({ ...t, bilder: fotos.events.get(t.id) ?? [] })),
+		orte: zeilen.orte.map((o) => ({ ...o, bilder: fotos.orte.get(o.id) ?? [] })),
+		partner: zeilen.partner.map((p) => ({ ...p, logo: logos.get(kennung(p.name)) ?? null })),
+		anmeldungen,
+		essen,
+		fragen,
+		// Ohne Google sind es immer Beispieldaten.
+		einstellungen: { ...einstellungen, entwurf: einstellungen.entwurf || !google },
 		stand: new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' })
 	};
 	await mkdir(zielordner, { recursive: true });
-	await writeFile(new URL('inhalte.json', zielordner), JSON.stringify(ergebnis, null, '\t') + '\n');
+	await writeFile(new URL('inhalte.json', zielordner), JSON.stringify(inhalte, null, '\t') + '\n');
 
-	const quelle = sheetId ? 'Google Sheet' : 'Beispieldaten (data/vorlage)';
-	console.log(`Inhalte aus ${quelle}: ${tabNamen.map((t) => `${t} ${inhalte[t].length}`).join(', ')}`);
+	const anzahl = tabNamen.map((t) => `${tabs[t].titel} ${zeilen[t].length}`).join(', ');
+	const bilder = [...fotos.orte.values(), ...fotos.events.values()].flat().length + logos.size;
+	console.log(`Inhalte aus ${google ? 'Google Drive' : 'data/vorlage'}: ${anzahl}, Bilder ${bilder}`);
 }
 
 main().catch((fehler) => {

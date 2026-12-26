@@ -1,11 +1,11 @@
 <script lang="ts">
 	import Section from '#lib/components/ui/Section.svelte';
 	import { mailto } from '#lib/data/anzeige.ts';
-	import type { Einstellungen, Speise, Turnier } from '#lib/data/schema.ts';
+	import type { Einstellungen, Gericht, Turnier } from '#lib/data/schema.ts';
 
 	interface Props {
 		turnier: Turnier;
-		speisen: Speise[];
+		speisen: Gericht[];
 		einstellungen: Einstellungen;
 	}
 	let { turnier, speisen, einstellungen }: Props = $props();

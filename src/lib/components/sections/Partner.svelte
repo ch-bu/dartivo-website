@@ -12,7 +12,7 @@
 			<li>
 				<div class="logo">
 					{#if p.logo}
-						<img src={bildUrl(`partner/${p.logo}`)} alt="" loading="lazy" />
+						<img src={bildUrl(p.logo)} alt="" loading="lazy" />
 					{:else}
 						<span aria-hidden="true">{p.name}</span>
 					{/if}

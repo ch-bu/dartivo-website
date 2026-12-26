@@ -2,11 +2,13 @@
 	import { bildUrl } from '#lib/data/bilder.ts';
 
 	/** Ohne `datei` erscheint ein beschrifteter Platzhalter. `datei` ist relativ zu static/images. */
-	let { datei = null, alt }: { datei?: string | null; alt: string } = $props();
+	/** `ganz` zeigt das Bild unbeschnitten, z. B. bei Plakaten. */
+	let { datei = null, alt, ganz = false }: { datei?: string | null; alt: string; ganz?: boolean } =
+		$props();
 </script>
 
 {#if datei}
-	<img src={bildUrl(datei)} {alt} loading="lazy" />
+	<img src={bildUrl(datei)} {alt} class={{ ganz }} loading="lazy" />
 {:else}
 	<div><span>{alt}</span></div>
 {/if}
@@ -21,6 +23,10 @@
 	}
 	img {
 		object-fit: cover;
+	}
+	.ganz {
+		aspect-ratio: auto;
+		height: auto;
 	}
 	div {
 		display: grid;

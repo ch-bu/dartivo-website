@@ -1,3 +1,3 @@
-import { einstellungen, inhalte } from '#lib/server/inhalte.ts';
+import { inhalte } from '#lib/server/inhalte.ts';
 
-export const load = () => ({ einstellungen, entwurf: inhalte.entwurf, stand: inhalte.stand });
+export const load = () => ({ einstellungen: inhalte.einstellungen, stand: inhalte.stand });

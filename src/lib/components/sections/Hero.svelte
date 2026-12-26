@@ -7,11 +7,12 @@
 	import type { Einstellungen, Ort, Turnier } from '#lib/data/schema.ts';
 
 	interface Props {
+		ueberschrift: string;
 		naechstes?: Turnier;
 		orte: Ort[];
 		einstellungen: Einstellungen;
 	}
-	let { naechstes, orte, einstellungen }: Props = $props();
+	let { ueberschrift, naechstes, orte, einstellungen }: Props = $props();
 	const ort = $derived(orte.find((o) => o.id === naechstes?.ort_id));
 
 	// Erst im Browser rechnen, damit der Wert nicht vom letzten Build stammt.
@@ -24,7 +25,7 @@
 <div class="hero auf-dunkel">
 	<div class="inhalt">
 		<div class="text">
-			<h1>Steeldart in Buch, Gerlenhofen und Burgau</h1>
+			<h1>{ueberschrift}</h1>
 			{#if einstellungen.hinweis}<p class="hinweis">{einstellungen.hinweis}</p>{/if}
 			{#if naechstes}
 				<div class="naechstes">

@@ -1,14 +1,29 @@
 # Dartivo Website
 
-Statische Webseite für die Dartivo-Dartturniere, gebaut mit SvelteKit und gehostet auf GitHub Pages. Die Inhalte kommen aus einem Google Sheet.
+Statische Webseite für die Dartivo-Dartturniere, gebaut mit SvelteKit und gehostet auf GitHub Pages. Alle Inhalte kommen aus einem Google-Drive-Ordner.
 
-Stand: Entwurf mit Platzhaltern für das Feedback des Auftraggebers. Die offenen Punkte stehen in [docs/anforderungen.md](docs/anforderungen.md).
+Die offenen Punkte stehen in [docs/anforderungen.md](docs/anforderungen.md).
 
-## So kommen die Daten auf die Seite
+## So kommen die Inhalte auf die Seite
 
-1. Inhalte im Google Sheet ändern.
-2. Die GitHub Action läuft täglich gegen 4 bis 5 Uhr, bei jedem Push auf `main` und auf Knopfdruck (Actions → „Seite bauen und veröffentlichen“ → Run workflow).
-3. `scripts/sync-data.ts` lädt alle Tabs und prüft sie. Bei Fehlern, etwa einem ungültigen Datum, bricht der Lauf mit einer Meldung ab und die bisherige Seite bleibt online.
+```
+Dartivo Neu/              Ordner in Google Drive
+├── Inhalte               Google-Tabelle: Events, Orte, Partner, Anmeldungen, Essen, Fragen, Allgemein
+├── Orte/
+│   └── Buch/             Bilder der Halle, direkt im Ordner
+│       └── 2. Buchi Pally Dartturnier/   Bilder des Events
+└── Partner-Logos/        Datei heißt wie der Partner, z. B. „Metzgerei Thoma.png“
+```
+
+1. Inhalte in der Tabelle oder in den Ordnern ändern. Wie das geht, steht im Tab „Anleitung“.
+2. Die GitHub Action läuft täglich kurz nach 4 Uhr deutscher Zeit (GitHub startet sie manchmal deutlich später), bei jedem Push auf `main` und auf Knopfdruck (Actions → „Seite bauen und veröffentlichen“ → Run workflow).
+3. `scripts/sync-data.ts` holt und prüft die Inhalte. Bei Fehlern bricht der Lauf mit Tab, Zeile und Spalte ab, und die bisherige Seite bleibt online.
+
+**Neues Event:** eine neue Zeile im Tab „Events“. Seite, Turnierliste, „Nächstes Turnier“ und Überschrift entstehen daraus von selbst. Der Bilderordner ist freiwillig und muss genauso heißen wie das Event. Nach dem Eventtag rutscht es unter „Vergangene Turniere“.
+
+Bilder werden verkleinert, in WebP umgewandelt und von Metadaten wie dem Aufnahmeort befreit. Pro Ordner erscheinen höchstens 12 Bilder, sortiert nach Dateiname.
+
+Solange im Tab „Allgemein“ bei „Entwurfshinweis anzeigen“ `ja` steht, zeigt die Seite oben einen roten Hinweis und bittet Suchmaschinen, sie nicht aufzunehmen.
 
 ## Lokal entwickeln
 
@@ -19,65 +34,31 @@ npm install
 npm run dev
 ```
 
-Ohne `GOOGLE_SHEET_ID` nutzt die Seite die Beispieldaten aus `data/vorlage`. Für echte Daten `.env.example` nach `.env` kopieren und die ID eintragen.
+Ohne Schlüssel nutzt die Seite die Beispieldaten aus `data/vorlage`. Für die echten Inhalte `.env.example` nach `.env` kopieren und den Pfad zum Schlüssel des Dienstkontos eintragen. Neue Inhalte holt `npm run sync`.
 
 ## Struktur
 
 | Pfad | Inhalt |
 | --- | --- |
-| `src/routes` | Startseite und `/turniere/[id]` |
+| `src/routes` | Startseite, `/turniere/[id]`, Impressum, Datenschutz |
 | `src/lib/components` | `layout`, `sections` (Seitenabschnitte), `ui` (Bausteine) |
 | `src/app.css` | Farben, Schriften und Abstände |
-| `src/lib/data/schema.ts` | Datenmodell: ein Schema pro Tab |
-| `scripts/sync-data.ts` | Google Sheet → geprüftes JSON |
-| `data/vorlage` | CSV-Vorlagen für das Sheet, zugleich Beispieldaten |
-| `data/tabs.json` | Zuordnung Tab → `gid` |
-| `static/images` | Bilder der Orte und Logos der Partner |
+| `src/lib/data/schema.ts` | Datenmodell: Tabs, Spaltenüberschriften und Prüfregeln |
+| `scripts` | Abruf aus Google Drive: `sync-data.ts`, `bilder.ts`, `google.ts` |
+| `data/drive.json` | ID des Drive-Ordners |
+| `data/vorlage` | Beispieldaten, gleicher Aufbau wie die Tabelle |
 
-## Entwurf veröffentlichen
+Wer in der Tabelle eine Überschrift oder einen Tab umbenennt, muss das auch in `schema.ts` tun.
 
-Ohne Sheet bricht die Action ab, damit keine Beispieldaten versehentlich live gehen. Für einen Entwurf zum Zeigen die Repository-Variable `ENTWURF` auf `ja` setzen. Die Seite zeigt dann oben einen roten Hinweis und bittet Suchmaschinen, sie nicht aufzunehmen. Sobald `GOOGLE_SHEET_ID` gesetzt ist, verschwindet der Hinweis.
+## Zugang zu Google
 
-## Google Sheet einrichten
+Ein Google-Dienstkonto liest den Ordner. Es braucht nur die Freigabe als „Betrachter“. Der JSON-Schlüssel liegt in GitHub als Secret `DARTIVO_MARKUS` und lokal außerhalb des Repos. Er ist wie ein Passwort und darf nie committet werden.
 
-1. Neues Google Sheet anlegen und jede Datei aus `data/vorlage` als eigenen Tab importieren (Datei → Importieren → „Neues Tabellenblatt einfügen“).
-2. Freigabe auf „Jeder mit dem Link: Betrachter“ stellen.
-3. Die `gid` jedes Tabs (steht in der URL hinter `gid=`) als Text in `data/tabs.json` eintragen, z. B. `"turniere": "123456"`.
-4. In GitHub unter Settings → Secrets and variables → Actions → Variables `GOOGLE_SHEET_ID` anlegen.
-5. In GitHub unter Settings → Pages als Source „GitHub Actions“ wählen.
+Die Anmeldeliste aus Google Forms wird nicht für das Dienstkonto freigegeben. In den Tab „Anmeldungen“ kommen nur Summen. Automatisch geht das so:
 
-**Wichtig:** Das Sheet ist mit dem Link für alle lesbar. Namen, E-Mail-Adressen und Zahlungsdaten der Teilnehmer gehören nicht hinein, nur die Anzahl.
-
-Hinweise zu den Spalten:
-
-- `sichtbar`: `nein` blendet eine Zeile aus.
-- `status`: `geplant`, `anmeldung offen`, `ausgebucht` oder `beendet`.
-- `ort_id` verweist auf die `id` im Tab `orte`, `turnier_id` auf die `id` im Tab `turniere`.
-- `turnier_id` im Tab `speisen`: leer lassen, wenn es das Gericht bei allen Turnieren gibt.
-- `modus`: eine Zeile pro Regel (Zeilenumbruch in der Zelle mit Alt/Option + Enter).
-- `anmeldung_url`: bleibt sie leer, öffnet der Anmeldeknopf eine E-Mail.
-- `darthelfer_url`: Link zur Teilnehmerübersicht des Turniers bei Darthelfer. Bleibt er leer, fehlt der Knopf.
-- `bilder` und `logo`: Dateinamen aus `static/images/orte` bzw. `static/images/partner`, mehrere durch Komma getrennt.
-
-## Teilnehmerstand automatisch übernehmen
-
-Die Summen werden in der privaten Anmeldeliste gebildet. Nur dieser Summen-Tab wird ins öffentliche Sheet übernommen.
-
-1. In der Anmeldeliste einen Tab `Summen` anlegen, mit den Überschriften `turnier_id`, `hobby`, `liga`, `damen` in Zeile 1 und einer Zeile pro Turnier. Die Zahlen liefert `ZÄHLENWENNS`. Beispiel, Tab- und Spaltennamen sind noch anzupassen:
-
-   ```
-   =ZÄHLENWENNS(Anmeldungen!C:C; "Hobby")
-   ```
-
-2. Im öffentlichen Sheet den Tab `teilnehmerstand` leeren und in Zelle A1 eintragen:
-
-   ```
-   =IMPORTRANGE("<URL der Anmeldeliste>"; "Summen!A1:D10")
-   ```
-
-3. Den Zugriff einmalig in der Zelle bestätigen.
-
-Das öffentliche Sheet sollten nur Personen bearbeiten, die auch die Anmeldeliste sehen dürfen: Die Bestätigung gilt für die ganze Liste, nicht nur für den Tab `Summen`. Schlägt die Verknüpfung fehl, bricht der Build ab und die bisherige Seite bleibt online.
+1. In der Anmeldeliste einen Tab `Summen` anlegen, mit `Event`, `Hobby`, `Liga`, `Damen` in Zeile 1 und einer Zeile pro Event. Beispiel für eine Zahl, Tab- und Spaltennamen sind anzupassen: `=ZÄHLENWENNS(Formularantworten!C:C; "Hobby")`
+2. Im Tab „Anmeldungen“ alles löschen und in A1 eintragen: `=IMPORTRANGE("<URL der Anmeldeliste>"; "Summen!A1:D10")`
+3. Den Zugriff einmalig in der Zelle bestätigen. Die Tabelle „Inhalte“ sollten danach nur Personen bearbeiten, die auch die Anmeldeliste sehen dürfen.
 
 ## Gut zu wissen
 

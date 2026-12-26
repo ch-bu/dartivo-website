@@ -3,14 +3,18 @@
 	import Section from '#lib/components/ui/Section.svelte';
 	import Status from '#lib/components/ui/Status.svelte';
 	import { tagMonatJahr, wochentag } from '#lib/data/anzeige.ts';
-	import type { Ort, Teilnehmerstand, Turnier } from '#lib/data/schema.ts';
+	import type { Ort, Anmeldestand, Turnier } from '#lib/data/schema.ts';
 
 	interface Props {
+		id: string;
+		titel: string;
 		turniere: Turnier[];
 		orte: Ort[];
-		staende: Teilnehmerstand[];
+		staende?: Anmeldestand[];
+		/** Text, wenn es keine Einträge gibt. */
+		leer?: string;
 	}
-	let { turniere, orte, staende }: Props = $props();
+	let { id, titel, turniere, orte, staende = [], leer }: Props = $props();
 
 	const zeilen = $derived(
 		turniere.map((turnier) => {
@@ -24,7 +28,7 @@
 	);
 </script>
 
-<Section id="turniere" titel="Turniere">
+<Section {id} {titel}>
 	<ul>
 		{#each zeilen as { turnier, ort, angemeldet } (turnier.id)}
 			<li>
@@ -49,6 +53,8 @@
 					{/if}
 				</div>
 			</li>
+		{:else}
+			<li>{leer}</li>
 		{/each}
 	</ul>
 </Section>

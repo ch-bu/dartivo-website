@@ -1,4 +1,4 @@
-<!-- Erscheint automatisch, solange die Inhalte aus data/vorlage stammen. -->
+<!-- Ein- und ausschaltbar im Tab „Allgemein“. Mit Beispieldaten erscheint er immer. -->
 <aside>
 	<strong>Entwurf:</strong> Termine, Preise, Teilnehmerzahlen und Bilder sind Platzhalter.
 </aside>
