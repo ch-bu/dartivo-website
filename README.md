@@ -45,6 +45,7 @@ Ohne Schlüssel nutzt die Seite die Beispieldaten aus `data/vorlage`. Für die e
 | `src/app.css` | Farben, Schriften und Abstände |
 | `src/lib/data/schema.ts` | Datenmodell: Tabs, Spaltenüberschriften und Prüfregeln |
 | `scripts` | Abruf aus Google Drive: `sync-data.ts`, `bilder.ts`, `google.ts` |
+| `google` | Skript für die Anmeldeformulare, läuft bei Google und nicht hier |
 | `data/drive.json` | ID des Drive-Ordners |
 | `data/vorlage` | Beispieldaten, gleicher Aufbau wie die Tabelle |
 
@@ -54,11 +55,11 @@ Wer in der Tabelle eine Überschrift oder einen Tab umbenennt, muss das auch in 
 
 Ein Google-Dienstkonto liest den Ordner. Es braucht nur die Freigabe als „Betrachter“. Der JSON-Schlüssel liegt in GitHub als Secret `DARTIVO_MARKUS` und lokal außerhalb des Repos. Er ist wie ein Passwort und darf nie committet werden.
 
-Die Anmeldeliste aus Google Forms wird nicht für das Dienstkonto freigegeben. In den Tab „Anmeldungen“ kommen nur Summen. Automatisch geht das so:
+## Anmeldung über Google Forms
 
-1. In der Anmeldeliste einen Tab `Summen` anlegen, mit `Event`, `Hobby`, `Liga`, `Damen` in Zeile 1 und einer Zeile pro Event. Beispiel für eine Zahl, Tab- und Spaltennamen sind anzupassen: `=ZÄHLENWENNS(Formularantworten!C:C; "Hobby")`
-2. Im Tab „Anmeldungen“ alles löschen und in A1 eintragen: `=IMPORTRANGE("<URL der Anmeldeliste>"; "Summen!A1:D10")`
-3. Den Zugriff einmalig in der Zelle bestätigen. Die Tabelle „Inhalte“ sollten danach nur Personen bearbeiten, die auch die Anmeldeliste sehen dürfen.
+Jedes Event bekommt ein eigenes Google-Formular. Das Skript [google/Code.gs](google/Code.gs) läuft in der Tabelle „Inhalte“ und legt die Formulare an. Die Einrichtung steht in [google/EINRICHTUNG.md](google/EINRICHTUNG.md).
+
+Die Antworten mit persönlichen Daten liegen in einer eigenen privaten Tabelle, die für das Dienstkonto **nicht** freigegeben ist. Im Tab „Anmeldungen“ stehen nur die Summen pro Event. Solange ein Event kein Formular hat, zeigt die Webseite „Anmeldung öffnet bald“.
 
 ## Gut zu wissen
 

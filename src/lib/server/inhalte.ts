@@ -7,10 +7,14 @@ import daten from '#lib/data/generated/inhalte.json';
  */
 export const inhalte = daten as unknown as Inhalte;
 
-/** Nach dem Turniertag gilt ein Event als beendet, ohne dass jemand den Status ändert. */
-const turniere: Turnier[] = inhalte.turniere.map((t) =>
-	t.datum && t.datum < inhalte.stand ? { ...t, status: 'beendet' } : t
-);
+/** Leitet ab, was sonst jemand von Hand nachpflegen müsste. */
+function status({ status, datum, anmeldung_url }: Turnier): Turnier['status'] {
+	if (datum && datum < inhalte.stand) return 'beendet';
+	// Ohne Formular kann sich niemand anmelden: „Anmeldung öffnet bald“
+	if (status === 'anmeldung offen' && !anmeldung_url) return 'geplant';
+	return status;
+}
+const turniere: Turnier[] = inhalte.turniere.map((t) => ({ ...t, status: status(t) }));
 const nachDatum = (a: Turnier, b: Turnier) => (a.datum ?? '9999').localeCompare(b.datum ?? '9999');
 
 /** Nächstes zuerst, Events ohne Termin am Ende. */

@@ -12,7 +12,7 @@
 	const gesamt = $derived(stand.hobby + stand.liga);
 </script>
 
-<Section id="teilnehmer" titel="{gesamt} Anmeldungen">
+<Section id="teilnehmer" titel="{gesamt} {gesamt === 1 ? 'Anmeldung' : 'Anmeldungen'}">
 	{#if max}
 		<!-- Breite je Gruppe im Verhältnis zu allen Plätzen -->
 		<div class="balken" aria-hidden="true">
