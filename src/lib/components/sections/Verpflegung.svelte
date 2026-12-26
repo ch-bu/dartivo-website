@@ -1,28 +1,38 @@
 <script lang="ts">
 	import Section from '#lib/components/ui/Section.svelte';
-	import type { Speise } from '#lib/data/schema.ts';
+	import { mailto } from '#lib/data/anzeige.ts';
+	import type { Einstellungen, Speise, Turnier } from '#lib/data/schema.ts';
 
-	let { speisen }: { speisen: Speise[] } = $props();
+	interface Props {
+		turnier: Turnier;
+		speisen: Speise[];
+		einstellungen: Einstellungen;
+	}
+	let { turnier, speisen, einstellungen }: Props = $props();
 	const kategorien = $derived([...new Set(speisen.map((s) => s.kategorie))]);
 </script>
 
-<Section
-	id="essen"
-	titel="Essen und Trinken"
-	ton="grau"
-	einleitung="Warme und kalte Speisen gibt es am Abend von der Metzgerei Thoma, Getränke den ganzen Tag von der Schloßbrauerei Autenried. Bezahlt wird vor Ort."
->
-	<dl>
-		{#each kategorien as kategorie (kategorie)}
-			<div>
-				<dt>{kategorie}</dt>
-				{#each speisen.filter((s) => s.kategorie === kategorie) as { gericht } (gericht)}
-					<dd>{gericht}</dd>
-				{/each}
-			</div>
-		{/each}
-	</dl>
-	<p>Teilnehmer fragen wir einige Wochen vorher per E-Mail nach ihrem Essenswunsch. Zuschauer bestellen per E-Mail mit dem Betreff „Essen“.</p>
+<Section id="essen" titel="Essen und Trinken" einleitung={turnier.verpflegung ?? undefined}>
+	{#if speisen.length}
+		<dl>
+			{#each kategorien as kategorie (kategorie)}
+				<div>
+					<dt>{kategorie}</dt>
+					{#each speisen.filter((s) => s.kategorie === kategorie) as { gericht } (gericht)}
+						<dd>{gericht}</dd>
+					{/each}
+				</div>
+			{/each}
+		</dl>
+		<p>
+			Teilnehmer fragen wir einige Wochen vorher per E-Mail nach ihrem Essenswunsch.
+			{#if einstellungen.email}
+				Zuschauer können <a href={mailto(einstellungen.email, `Essen ${turnier.name}`)}>per E-Mail bestellen</a>.
+			{/if}
+		</p>
+	{:else}
+		<strong>Speisekarte folgt</strong>
+	{/if}
 </Section>
 
 <style>

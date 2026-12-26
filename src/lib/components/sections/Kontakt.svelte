@@ -12,7 +12,7 @@
 	);
 </script>
 
-<Section id="kontakt" titel="Kontakt" ton="gelb">
+<Section id="kontakt" titel="Kontakt" gelb>
 	<div class="raster">
 		<div>
 			{#if einstellungen.email}

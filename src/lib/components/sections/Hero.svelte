@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import Anmeldeknopf from '#lib/components/ui/Anmeldeknopf.svelte';
+	import Turnierknoepfe from '#lib/components/ui/Turnierknoepfe.svelte';
 	import Dartscheibe from '#lib/components/ui/Dartscheibe.svelte';
 	import { datumLang, tageBis } from '#lib/data/anzeige.ts';
 	import type { Einstellungen, Ort, Turnier } from '#lib/data/schema.ts';
@@ -38,7 +38,7 @@
 						<p class="tage">{tage === 0 ? 'Heute' : tage === 1 ? 'Morgen' : `Noch ${tage} Tage`}</p>
 					{/if}
 				</div>
-				<Anmeldeknopf turnier={naechstes} {einstellungen} />
+				<Turnierknoepfe turnier={naechstes} {einstellungen} />
 			{/if}
 		</div>
 		<div class="scheibe"><Dartscheibe /></div>

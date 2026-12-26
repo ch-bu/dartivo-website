@@ -64,7 +64,9 @@ export const schemas = {
 		),
 		beschreibung: text,
 		modus: text,
-		anmeldung_url: optional(link)
+		verpflegung: text,
+		anmeldung_url: optional(link),
+		darthelfer_url: optional(link)
 	}),
 	teilnehmerstand: z.object({ turnier_id: pflicht, hobby: anzahl, liga: anzahl, damen: anzahl }),
 	partner: z.object({
@@ -75,7 +77,8 @@ export const schemas = {
 		logo: text
 	}),
 	faq: z.object({ frage: pflicht, antwort: pflicht }),
-	speisen: z.object({ kategorie: pflicht, gericht: pflicht })
+	// turnier_id leer: Das Gericht gibt es bei allen Turnieren.
+	speisen: z.object({ turnier_id: text, kategorie: pflicht, gericht: pflicht })
 };
 
 export type TabName = keyof typeof schemas;

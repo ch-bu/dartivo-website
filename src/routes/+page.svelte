@@ -3,7 +3,6 @@
 	import Hero from '#lib/components/sections/Hero.svelte';
 	import Kontakt from '#lib/components/sections/Kontakt.svelte';
 	import Turnierliste from '#lib/components/sections/Turnierliste.svelte';
-	import Verpflegung from '#lib/components/sections/Verpflegung.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -19,6 +18,5 @@
 
 <Hero naechstes={data.naechstes} orte={data.orte} einstellungen={data.einstellungen} />
 <Turnierliste turniere={data.turniere} orte={data.orte} staende={data.teilnehmerstand} />
-<Verpflegung speisen={data.speisen} />
 <Faq eintraege={data.faq} />
 <Kontakt einstellungen={data.einstellungen} />

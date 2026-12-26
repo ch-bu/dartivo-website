@@ -56,7 +56,7 @@ function pruefe(tab: TabName, csv: string) {
 }
 
 /** Prüft, was ein einzelner Tab nicht wissen kann: Verweise, doppelte ids, Bilddateien. */
-function pruefeZusammenhang({ orte, turniere, teilnehmerstand, partner }: Inhalte) {
+function pruefeZusammenhang({ orte, turniere, teilnehmerstand, partner, speisen }: Inhalte) {
 	const fehler: string[] = [];
 	const ortIds = orte.map((o) => o.id);
 	const turnierIds = turniere.map((t) => t.id);
@@ -69,9 +69,11 @@ function pruefeZusammenhang({ orte, turniere, teilnehmerstand, partner }: Inhalt
 	for (const t of turniere) {
 		if (!ortIds.includes(t.ort_id)) fehler.push(`turniere, „${t.id}“: Ort „${t.ort_id}“ fehlt im Tab orte`);
 	}
-	for (const { turnier_id } of teilnehmerstand) {
-		// Kein Abbruch: Das Turnier kann absichtlich auf „sichtbar = nein“ stehen.
-		if (!turnierIds.includes(turnier_id)) console.warn(`teilnehmerstand: kein sichtbares Turnier „${turnier_id}“`);
+	for (const [tab, zeilen] of [['teilnehmerstand', teilnehmerstand], ['speisen', speisen]] as const) {
+		for (const id of new Set(zeilen.map((z) => z.turnier_id))) {
+			// Kein Abbruch: Das Turnier kann absichtlich auf „sichtbar = nein“ stehen.
+			if (id && !turnierIds.includes(id)) console.warn(`${tab}: kein sichtbares Turnier „${id}“`);
+		}
 	}
 
 	const bilder = [

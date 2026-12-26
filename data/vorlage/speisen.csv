@@ -1,8 +1,8 @@
-kategorie,gericht,sichtbar
-Burger und Herzhaftes,Dartburger,ja
-Burger und Herzhaftes,Schnitzelburger,ja
-Burger und Herzhaftes,Braten,ja
-Vegan,Veganer Burger,ja
-Beilagen,Kartoffelsalat,ja
-Beilagen,Karottensalat,ja
-Beilagen,Semmel,ja
+turnier_id,kategorie,gericht,sichtbar
+buch,Burger und Herzhaftes,Dartburger,ja
+buch,Burger und Herzhaftes,Schnitzelburger,ja
+buch,Burger und Herzhaftes,Braten,ja
+buch,Vegan,Veganer Burger,ja
+buch,Beilagen,Kartoffelsalat,ja
+buch,Beilagen,Karottensalat,ja
+buch,Beilagen,Semmel,ja

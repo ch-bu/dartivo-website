@@ -6,7 +6,7 @@
 	let { partner }: { partner: Partner[] } = $props();
 </script>
 
-<Section id="partner" titel="Unsere Partner" einleitung="Danke an alle, die unsere Turniere unterstützen." ton="grau">
+<Section id="partner" titel="Unsere Partner" einleitung="Danke an alle, die unsere Turniere unterstützen.">
 	<ul>
 		{#each partner as p (p.name)}
 			<li>

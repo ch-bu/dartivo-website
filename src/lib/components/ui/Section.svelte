@@ -5,13 +5,13 @@
 		id: string;
 		titel: string;
 		einleitung?: string;
-		ton?: 'weiss' | 'grau' | 'gelb';
+		gelb?: boolean;
 		children: Snippet;
 	}
-	let { id, titel, einleitung, ton = 'weiss', children }: Props = $props();
+	let { id, titel, einleitung, gelb = false, children }: Props = $props();
 </script>
 
-<section {id} class={ton}>
+<section {id} class={{ gelb }}>
 	<div class="inhalt">
 		<h2>{titel}</h2>
 		{#if einleitung}<p>{einleitung}</p>{/if}
@@ -23,9 +23,6 @@
 	section {
 		padding-block: var(--abstand);
 		scroll-margin-top: 1rem;
-	}
-	.grau {
-		background: var(--grau);
 	}
 	.gelb {
 		background: var(--gelb);

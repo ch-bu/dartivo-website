@@ -11,7 +11,7 @@
 	const platzhalter = ['Foto: Außenansicht', 'Foto: Halle innen', 'Foto oder Hallenplan'];
 </script>
 
-<Section id="location" titel={ort.name} ton="grau">
+<Section id="location" titel={ort.name}>
 	{#if ort.beschreibung}<p>{ort.beschreibung}</p>{/if}
 	<p class="adresse">
 		{ort.adresse ?? 'Adresse folgt'}

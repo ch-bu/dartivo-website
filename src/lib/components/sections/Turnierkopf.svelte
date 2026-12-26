@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Anmeldeknopf from '#lib/components/ui/Anmeldeknopf.svelte';
+	import Turnierknoepfe from '#lib/components/ui/Turnierknoepfe.svelte';
 	import Status from '#lib/components/ui/Status.svelte';
 	import { datumLang } from '#lib/data/anzeige.ts';
 	import type { Einstellungen, Ort, Turnier } from '#lib/data/schema.ts';
@@ -29,7 +29,7 @@
 				</div>
 			{/each}
 		</dl>
-		<Anmeldeknopf {turnier} {einstellungen} />
+		<Turnierknoepfe {turnier} {einstellungen} />
 	</div>
 </div>
 

@@ -10,5 +10,6 @@ export const load: PageServerLoad = ({ params }) => {
 	if (!turnier || !ort) error(404, 'Turnier nicht gefunden');
 
 	const teilnehmer = inhalte.teilnehmerstand.find((s) => s.turnier_id === turnier.id) ?? null;
-	return { turnier, ort, teilnehmer, partner: inhalte.partner };
+	const speisen = inhalte.speisen.filter((s) => !s.turnier_id || s.turnier_id === turnier.id);
+	return { turnier, ort, teilnehmer, speisen, partner: inhalte.partner };
 };

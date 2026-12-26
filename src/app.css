@@ -92,6 +92,11 @@ a {
 	outline-color: var(--gelb);
 }
 
+/* Abschnitte wechseln sich automatisch zwischen Weiß und Grau ab */
+main > section:nth-of-type(even) {
+	background: var(--grau);
+}
+
 .inhalt {
 	max-width: calc(var(--breite) + 2 * var(--rand));
 	margin-inline: auto;

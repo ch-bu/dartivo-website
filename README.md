@@ -53,8 +53,10 @@ Hinweise zu den Spalten:
 - `sichtbar`: `nein` blendet eine Zeile aus.
 - `status`: `geplant`, `anmeldung offen`, `ausgebucht` oder `beendet`.
 - `ort_id` verweist auf die `id` im Tab `orte`, `turnier_id` auf die `id` im Tab `turniere`.
+- `turnier_id` im Tab `speisen`: leer lassen, wenn es das Gericht bei allen Turnieren gibt.
 - `modus`: eine Zeile pro Regel (Zeilenumbruch in der Zelle mit Alt/Option + Enter).
 - `anmeldung_url`: bleibt sie leer, öffnet der Anmeldeknopf eine E-Mail.
+- `darthelfer_url`: Link zur Teilnehmerübersicht des Turniers bei Darthelfer. Bleibt er leer, fehlt der Knopf.
 - `bilder` und `logo`: Dateinamen aus `static/images/orte` bzw. `static/images/partner`, mehrere durch Komma getrennt.
 
 ## Teilnehmerstand automatisch übernehmen

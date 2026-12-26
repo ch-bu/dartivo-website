@@ -4,7 +4,6 @@
 	const start = resolve('/');
 	const links = [
 		['turniere', 'Turniere'],
-		['essen', 'Essen'],
 		['fragen', 'Fragen'],
 		['kontakt', 'Kontakt']
 	];
