@@ -23,6 +23,20 @@ export function ladeDienstkonto(): Dienstkonto | null {
 	throw new Error('Der Schlüssel des Dienstkontos ist unvollständig oder kein gültiges JSON.');
 }
 
+/** Wiederholt eine Anfrage bei Netzstörungen und kurzzeitigen Fehlern von Google. */
+async function frage(url: string, optionen: RequestInit): Promise<Response> {
+	for (let versuch = 1; ; versuch++) {
+		const letzter = versuch === 4;
+		try {
+			const antwort = await fetch(url, { ...optionen, signal: AbortSignal.timeout(60_000) });
+			if (letzter || (antwort.status !== 429 && antwort.status < 500)) return antwort;
+		} catch (fehler) {
+			if (letzter) throw new Error('Google ist gerade nicht erreichbar.', { cause: fehler });
+		}
+		await new Promise((weiter) => setTimeout(weiter, versuch * 2000));
+	}
+}
+
 /** Tauscht den Schlüssel gegen ein Zugriffstoken, das eine Stunde gilt. */
 export async function holeToken(konto: Dienstkonto, scopes: string[]): Promise<string> {
 	const teil = (wert: object) => Buffer.from(JSON.stringify(wert)).toString('base64url');
@@ -36,13 +50,12 @@ export async function holeToken(konto: Dienstkonto, scopes: string[]): Promise<s
 	})}`;
 	const signatur = createSign('RSA-SHA256').update(anfrage).sign(konto.private_key, 'base64url');
 
-	const antwort = await fetch('https://oauth2.googleapis.com/token', {
+	const antwort = await frage('https://oauth2.googleapis.com/token', {
 		method: 'POST',
 		body: new URLSearchParams({
 			grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
 			assertion: `${anfrage}.${signatur}`
-		}),
-		signal: AbortSignal.timeout(30_000)
+		})
 	});
 	if (!antwort.ok) throw new Error(`Anmeldung bei Google fehlgeschlagen (HTTP ${antwort.status}).`);
 	return (await antwort.json()).access_token;
@@ -69,10 +82,7 @@ export class Google {
 	}
 
 	async hole(url: string): Promise<Response> {
-		const antwort = await fetch(url, {
-			headers: { authorization: `Bearer ${this.#token}` },
-			signal: AbortSignal.timeout(60_000)
-		});
+		const antwort = await frage(url, { headers: { authorization: `Bearer ${this.#token}` } });
 		if (!antwort.ok) {
 			const { error } = await antwort.json().catch(() => ({}));
 			throw new Error(`Google meldet HTTP ${antwort.status}: ${error?.message ?? 'unbekannter Fehler'}`);

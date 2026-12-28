@@ -17,7 +17,7 @@ Dartivo Neu/              Ordner in Google Drive
 
 1. Inhalte in der Tabelle oder in den Ordnern ändern. Wie das geht, steht im Tab „Anleitung“.
 2. Die GitHub Action läuft täglich kurz nach 4 Uhr deutscher Zeit (GitHub startet sie manchmal deutlich später), bei jedem Push auf `main` und auf Knopfdruck (Actions → „Seite bauen und veröffentlichen“ → Run workflow).
-3. `scripts/sync-data.ts` holt und prüft die Inhalte. Bei Fehlern bricht der Lauf mit Tab, Zeile und Spalte ab, und die bisherige Seite bleibt online.
+3. `scripts/sync-data.ts` holt und prüft die Inhalte. Bei Fehlern bricht der Lauf mit Tab, Zeile und Spalte ab, und die bisherige Seite bleibt online. Verweise auf umbenannte oder gelöschte Events werden nur übersprungen.
 
 **Neues Event:** eine neue Zeile im Tab „Events“. Seite, Turnierliste, „Nächstes Turnier“ und Überschrift entstehen daraus von selbst. Der Bilderordner ist freiwillig und muss genauso heißen wie das Event. Nach dem Eventtag rutscht es unter „Vergangene Turniere“.
 

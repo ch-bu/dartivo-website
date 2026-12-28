@@ -125,10 +125,14 @@ function pruefeZusammenhang(zeilen: Zeilen, fehler: Fehler, verborgen: Set<strin
 		Essen: zeilen.essen.flatMap((e) => e.turniere),
 		Partner: zeilen.partner.flatMap((p) => p.turniere)
 	};
+	// Nur ein Hinweis: Nach einer Umbenennung bleibt oft der alte Name stehen. Solche
+	// Einträge erscheinen bei keinem Event, sollen aber nicht die ganze Seite aufhalten.
 	for (const [titel, ids] of Object.entries(verweise)) {
 		for (const id of new Set(ids)) {
 			if (!turniere.includes(id) && !verborgen.has(id)) {
-				fehler.add(`Tab „${titel}“: Das Event „${id}“ fehlt im Tab „Events“. Wurde es umbenannt?`);
+				console.warn(
+					`Tab „${titel}“: Das Event „${id}“ fehlt im Tab „Events“ und wird übersprungen. Wurde es umbenannt?`
+				);
 			}
 		}
 	}
