@@ -77,6 +77,7 @@
 	}
 	h1 {
 		font-size: clamp(3rem, 13vw, 5rem);
+		hyphens: manual;
 	}
 	.naechstes {
 		margin-block: 1.75rem 1.5rem;
