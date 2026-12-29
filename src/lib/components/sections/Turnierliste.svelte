@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Pfeil from '#lib/components/ui/Pfeil.svelte';
 	import Section from '#lib/components/ui/Section.svelte';
 	import Status from '#lib/components/ui/Status.svelte';
 	import { tagMonatJahr, wochentag } from '#lib/data/anzeige.ts';
@@ -52,6 +53,8 @@
 						</p>
 					{/if}
 				</div>
+				<!-- Optischer Hinweis: Der Link in der Überschrift deckt die ganze Zeile ab -->
+				<span class="oeffnen" aria-hidden="true">Zum Turnier <Pfeil /></span>
 			</li>
 		{:else}
 			<li>{leer}</li>
@@ -87,12 +90,28 @@
 	li:hover h3 a {
 		text-decoration: underline;
 	}
+	.oeffnen {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 3rem;
+		padding: 0.5rem 1.25rem;
+		border-radius: 4px;
+		background: var(--gelb);
+		color: var(--schwarz);
+		font-weight: 700;
+	}
+	li:hover .oeffnen {
+		background: var(--schwarz);
+		color: var(--weiss);
+	}
 	.stand p {
 		margin-top: 0.35rem;
 	}
 	@media (min-width: 48rem) {
 		li {
-			grid-template-columns: 13rem 1fr 13rem;
+			grid-template-columns: 13rem 1fr 12rem auto;
 			align-items: center;
 			gap: 2rem;
 		}
