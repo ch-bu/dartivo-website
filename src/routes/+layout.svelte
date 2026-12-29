@@ -16,6 +16,9 @@
 </svelte:head>
 
 {#if data.einstellungen.entwurf}<Entwurfshinweis />{/if}
-<Header marke={data.einstellungen.marke} />
+<Header
+	marke={data.einstellungen.marke}
+	firmenevents={Boolean(data.einstellungen.firmenevents)}
+/>
 <main>{@render children()}</main>
 <Footer stand={data.stand} />

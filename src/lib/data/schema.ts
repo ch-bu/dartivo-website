@@ -209,7 +209,12 @@ export const angaben: Record<
 	},
 	impressum: { name: 'Impressum', standard: RECHTSTEXT },
 	datenschutz: { name: 'Datenschutz', standard: RECHTSTEXT },
-	marke: { name: 'Name der Webseite', standard: 'Dartivo.Events' }
+	marke: { name: 'Name der Webseite', standard: 'Dartivo.Events' },
+	firmenevents: {
+		name: 'Firmenevents',
+		standard:
+			'Platzhalter: Du planst ein Dartevent für deine Firma oder deinen Verein? Hier steht bald, was wir anbieten. Schreib uns gerne schon jetzt.'
+	}
 };
 export const einstellungenSchema = z.object({
 	email: optional(z.email('ist keine gültige E-Mail-Adresse')),
@@ -224,7 +229,8 @@ export const einstellungenSchema = z.object({
 	darthelfer: text,
 	impressum: text,
 	datenschutz: text,
-	marke: z.string().transform((wert) => wert || 'Dartivo.Events')
+	marke: z.string().transform((wert) => wert || 'Dartivo.Events'),
+	firmenevents: text
 });
 
 export type TabName = keyof typeof tabs;

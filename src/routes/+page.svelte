@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Faq from '#lib/components/sections/Faq.svelte';
+	import Firmenevents from '#lib/components/sections/Firmenevents.svelte';
 	import Hero from '#lib/components/sections/Hero.svelte';
 	import Kontakt from '#lib/components/sections/Kontakt.svelte';
 	import Turnierliste from '#lib/components/sections/Turnierliste.svelte';
@@ -32,6 +33,9 @@
 	staende={data.anmeldungen}
 	leer="Das nächste Turnier wird gerade geplant."
 />
+{#if data.einstellungen.firmenevents}
+	<Firmenevents text={data.einstellungen.firmenevents} email={data.einstellungen.email} />
+{/if}
 {#if data.vergangene.length}
 	<Turnierliste
 		id="vergangene"

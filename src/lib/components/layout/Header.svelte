@@ -3,13 +3,14 @@
 	import { page } from '$app/state';
 	import Pfeil from '#lib/components/ui/Pfeil.svelte';
 
-	let { marke }: { marke: string } = $props();
+	let { marke, firmenevents }: { marke: string; firmenevents: boolean } = $props();
 	const start = resolve('/');
-	const links = [
+	const links = $derived([
 		['turniere', 'Turniere'],
+		...(firmenevents ? [['firmenevents', 'Firmenevents']] : []),
 		['fragen', 'Fragen'],
 		['kontakt', 'Kontakt']
-	];
+	]);
 </script>
 
 <header class="auf-dunkel">
