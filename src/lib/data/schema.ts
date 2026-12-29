@@ -171,6 +171,10 @@ export const angaben: Record<
 		name: 'Startseite Einleitung',
 		standard:
 			'Steeldart-Turnier in Burgau auf 20 Boards mit gutem Essen und Trinken, Musik und jeder Menge Gaudi.'
+	},
+	darthelfer: {
+		name: 'Text Darthelfer-Knopf',
+		standard: 'Teilnehmerübersicht bei Darthelfer (öffnet 3 Wochen vor Turnierbeginn)'
 	}
 };
 export const einstellungenSchema = z.object({
@@ -182,7 +186,8 @@ export const einstellungenSchema = z.object({
 	hinweis: text,
 	entwurf: z.enum(['ja', 'nein'], 'muss ja oder nein sein').transform((wert) => wert === 'ja'),
 	ueberschrift: text,
-	einleitung: text
+	einleitung: text,
+	darthelfer: text
 });
 
 export type TabName = keyof typeof tabs;

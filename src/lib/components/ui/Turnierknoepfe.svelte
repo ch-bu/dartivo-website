@@ -15,7 +15,9 @@
 		</Knopf>
 	{/if}
 	{#if turnier.darthelfer_url}
-		<Knopf href={turnier.darthelfer_url} umriss>Teilnehmer bei Darthelfer</Knopf>
+		<Knopf href={turnier.darthelfer_url} umriss>
+			{einstellungen.darthelfer ?? 'Teilnehmerübersicht bei Darthelfer'}
+		</Knopf>
 	{/if}
 </div>
 
