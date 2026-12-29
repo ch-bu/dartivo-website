@@ -8,14 +8,16 @@ import daten from '#lib/data/generated/inhalte.json';
 export const inhalte = daten as unknown as Inhalte;
 
 /** Leitet ab, was sonst jemand von Hand nachpflegen müsste. */
-function status({ status, datum, anmeldung_url }: Turnier): Turnier['status'] {
-	if (datum && datum < inhalte.stand) return 'beendet';
+function status({ status, datum, zeitraum, anmeldung_url }: Turnier): Turnier['status'] {
+	const ende = datum ?? zeitraum?.bis;
+	if (ende && ende < inhalte.stand) return 'beendet';
 	// Ohne Formular kann sich niemand anmelden: „Anmeldung öffnet bald“
 	if (status === 'anmeldung offen' && !anmeldung_url) return 'geplant';
 	return status;
 }
 const turniere: Turnier[] = inhalte.turniere.map((t) => ({ ...t, status: status(t) }));
-const nachDatum = (a: Turnier, b: Turnier) => (a.datum ?? '9999').localeCompare(b.datum ?? '9999');
+const beginn = ({ datum, zeitraum }: Turnier) => datum ?? zeitraum?.von ?? '9999';
+const nachDatum = (a: Turnier, b: Turnier) => beginn(a).localeCompare(beginn(b));
 
 /** Nächstes zuerst, Events ohne Termin am Ende. */
 export const kommende = turniere.filter((t) => t.status !== 'beendet').sort(nachDatum);

@@ -20,6 +20,10 @@ export const tagMonatJahr = formatiere({ day: 'numeric', month: 'long', year: 'n
 /** Samstag */
 export const wochentag = formatiere({ weekday: 'long' });
 
+/** Genauer Tag, sonst der grobe Zeitraum. */
+export const termin = ({ datum, zeitraum }: Turnier) =>
+	datum ? datumLang(datum) : (zeitraum?.text ?? 'Termin folgt');
+
 export const heute = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
 
 export const tageBis = (datum: string) =>

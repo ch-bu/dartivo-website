@@ -40,6 +40,29 @@ const datum = z
 	})
 	.pipe(z.iso.date('ist kein gültiges Datum (erwartet: TT.MM.JJJJ)'));
 
+const MONATE = ['jan', 'feb', 'mär', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'];
+
+/**
+ * Grober Termin wie „Oktober/November 2027“, solange der Tag nicht feststeht.
+ * `von` und `bis` dienen nur zum Sortieren: „Dezember/Januar 2028“ beginnt 2027,
+ * „Frühjahr 2027“ zählt als ganzes Jahr, ohne Jahreszahl steht das Event am Ende.
+ */
+const zeitraum = z.string().transform((wert) => {
+	const text = wert.replace(/\s*\/\s*/g, ' / ');
+	const jahre = wert.match(/\b20\d{2}\b/g)?.map(Number);
+	if (!jahre) return { text, von: null, bis: null };
+
+	const monate = [...wert.toLowerCase().matchAll(/\p{L}{3,}/gu)]
+		.map(([wort]) => MONATE.indexOf(wort.replace('mae', 'mär').slice(0, 3)))
+		.filter((monat) => monat >= 0);
+	const [erster, letzter] = [monate[0] ?? 0, monate.at(-1) ?? 11];
+	const bis = jahre.at(-1)!;
+	const von = jahre.length > 1 ? jahre[0] : erster > letzter ? bis - 1 : bis;
+	const tag = (jahr: number, monat: number, tag: number) =>
+		new Date(Date.UTC(jahr, monat, tag)).toISOString().slice(0, 10);
+	return { text, von: tag(von, erster, 1), bis: tag(bis, letzter + 1, 0) };
+});
+
 const uhrzeit = z
 	.string()
 	.regex(/^([01]?\d|2[0-3]):[0-5]\d$/, 'ist keine Uhrzeit (erwartet: HH:MM)');
@@ -59,8 +82,10 @@ const link = z
 const tab = <T extends z.ZodRawShape>(
 	titel: string,
 	spalten: { [K in keyof T]: string },
-	schema: z.ZodObject<T>
-) => ({ titel, spalten, schema });
+	schema: z.ZodObject<T>,
+	/** Spalten, die in der Tabelle auch fehlen dürfen. */
+	freiwillig: string[] = []
+) => ({ titel, spalten, schema, freiwillig });
 
 export const tabs = {
 	turniere: tab(
@@ -70,6 +95,7 @@ export const tabs = {
 			name: 'Event',
 			ort_id: 'Ort',
 			datum: 'Datum',
+			zeitraum: 'Zeitraum',
 			einlass: 'Einlass',
 			beginn: 'Beginn',
 			startgeld: 'Startgeld',
@@ -86,6 +112,7 @@ export const tabs = {
 			name: pflicht,
 			ort_id: verweis,
 			datum: optional(datum),
+			zeitraum: optional(zeitraum),
 			einlass: optional(uhrzeit),
 			beginn: optional(uhrzeit),
 			startgeld: text,
@@ -99,7 +126,8 @@ export const tabs = {
 			verpflegung: text,
 			anmeldung_url: optional(link),
 			darthelfer_url: optional(link)
-		})
+		}),
+		['Zeitraum']
 	),
 	orte: tab(
 		'Orte',

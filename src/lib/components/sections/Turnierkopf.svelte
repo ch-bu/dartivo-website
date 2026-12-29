@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Turnierknoepfe from '#lib/components/ui/Turnierknoepfe.svelte';
 	import Status from '#lib/components/ui/Status.svelte';
-	import { datumLang } from '#lib/data/anzeige.ts';
+	import { termin } from '#lib/data/anzeige.ts';
 	import type { Seiteneinstellungen, Ort, Turnier } from '#lib/data/schema.ts';
 
 	let { turnier, ort, einstellungen }: { turnier: Turnier; ort: Ort; einstellungen: Seiteneinstellungen } =
@@ -19,7 +19,7 @@
 	<div class="inhalt">
 		<Status status={turnier.status} />
 		<h1>{turnier.name}</h1>
-		<p class="datum">{turnier.datum ? datumLang(turnier.datum) : 'Termin folgt'}</p>
+		<p class="datum">{termin(turnier)}</p>
 		<p>{ort.name}{#if ort.adresse}, {ort.adresse}{/if}</p>
 		<dl>
 			{#each fakten as [name, wert] (name)}

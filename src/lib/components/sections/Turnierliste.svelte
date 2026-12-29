@@ -37,6 +37,9 @@
 					{#if turnier.datum}
 						<strong>{tagMonatJahr(turnier.datum)}</strong>
 						{wochentag(turnier.datum)}{#if turnier.beginn}, {turnier.beginn} Uhr{/if}
+					{:else if turnier.zeitraum}
+						<strong>{turnier.zeitraum.text}</strong>
+						Genauer Termin folgt
 					{:else}
 						<strong>Termin folgt</strong>
 					{/if}

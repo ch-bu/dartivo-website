@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import Turnierknoepfe from '#lib/components/ui/Turnierknoepfe.svelte';
 	import Dartscheibe from '#lib/components/ui/Dartscheibe.svelte';
-	import { datumLang, tageBis } from '#lib/data/anzeige.ts';
+	import { tageBis, termin } from '#lib/data/anzeige.ts';
 	import { bildUrl } from '#lib/data/bilder.ts';
 	import type { Seiteneinstellungen, Ort, Turnier } from '#lib/data/schema.ts';
 
@@ -35,7 +35,7 @@
 					<p>Nächstes Turnier</p>
 					<h2><a href={resolve('/turniere/[id]', { id: naechstes.id })}>{naechstes.name}</a></h2>
 					<p>
-						{naechstes.datum ? datumLang(naechstes.datum) : 'Termin folgt'}{#if naechstes.beginn}, {naechstes.beginn} Uhr{/if}<br />
+						{termin(naechstes)}{#if naechstes.datum && naechstes.beginn}, {naechstes.beginn} Uhr{/if}<br />
 						{ort?.name}
 					</p>
 					{#if tage !== null && tage >= 0}

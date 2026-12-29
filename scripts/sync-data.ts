@@ -58,11 +58,13 @@ function pruefe<T extends TabName>(
 	fehler: Fehler,
 	verborgen: Set<string>
 ): Zeilen[T] {
-	const { titel, schema } = tabs[tab];
+	const { titel, schema, freiwillig } = tabs[tab];
 	const spalten = Object.entries(tabs[tab].spalten) as [string, string][];
 	const kopf = (zellen[0] ?? []).map((name) => name.trim());
 
-	const fehlend = spalten.map(([, name]) => name).filter((name) => !kopf.includes(name));
+	const fehlend = spalten
+		.map(([, name]) => name)
+		.filter((name) => !kopf.includes(name) && !freiwillig.includes(name));
 	if (fehlend.length) {
 		fehler.add(`Tab „${titel}“: Es fehlen die Spalten ${fehlend.join(', ')}.`);
 		return [] as unknown as Zeilen[T];
