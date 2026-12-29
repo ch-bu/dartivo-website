@@ -104,7 +104,7 @@ export const tabs = {
 	orte: tab(
 		'Orte',
 		{ id: 'Ort', ort: 'Ort', name: 'Name der Halle', adresse: 'Adresse', beschreibung: 'Beschreibung' },
-		z.object({ id: verweis, ort: pflicht, name: pflicht, adresse: text, beschreibung: text })
+		z.object({ id: verweis, ort: pflicht, name: text, adresse: text, beschreibung: text })
 	),
 	partner: tab(
 		'Partner',
@@ -174,7 +174,7 @@ export type Zeilen = { [T in TabName]: z.infer<(typeof tabs)[T]['schema']>[] };
 /** Bildpfade relativ zu static/images, aus dem Drive-Ordner „Orte/<Ort>/<Event>“. */
 export type Turnier = Zeilen['turniere'][number] & { bilder: string[] };
 /** Bilder direkt aus dem Drive-Ordner „Orte/<Ort>“. */
-export type Ort = Zeilen['orte'][number] & { bilder: string[] };
+export type Ort = Zeilen['orte'][number] & { name: string; bilder: string[] };
 /** Logo aus dem Drive-Ordner „Partner-Logos“. */
 export type Partner = Zeilen['partner'][number] & { logo: string | null };
 export type Anmeldestand = Zeilen['anmeldungen'][number];

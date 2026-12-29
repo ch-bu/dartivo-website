@@ -78,6 +78,12 @@ function pruefe<T extends TabName>(
 			return;
 		}
 
+		// Ohne die erste Spalte (Event, Ort, Partner …) ist nicht klar, wozu die Zeile gehört.
+		if (!wert(spalten[0][1])) {
+			console.warn(`Tab „${titel}“, Zeile ${i + 2}: „${spalten[0][1]}“ ist leer, die Zeile wird übersprungen.`);
+			return;
+		}
+
 		const geprueft = schema.safeParse(eintrag);
 		if (geprueft.success) ergebnis.push(geprueft.data);
 		else
@@ -169,7 +175,7 @@ async function main() {
 	const { anmeldungen, essen, fragen } = zeilen;
 	const inhalte: Inhalte = {
 		turniere: zeilen.turniere.map((t) => ({ ...t, bilder: fotos.events.get(t.id) ?? [] })),
-		orte: zeilen.orte.map((o) => ({ ...o, bilder: fotos.orte.get(o.id) ?? [] })),
+		orte: zeilen.orte.map((o) => ({ ...o, name: o.name ?? o.ort, bilder: fotos.orte.get(o.id) ?? [] })),
 		partner: zeilen.partner.map((p) => ({ ...p, logo: logos.get(kennung(p.name)) ?? null })),
 		anmeldungen,
 		essen,
