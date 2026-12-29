@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import Pfeil from '#lib/components/ui/Pfeil.svelte';
 
 	const start = resolve('/');
 	const links = [
@@ -12,6 +14,9 @@
 <header class="auf-dunkel">
 	<div class="inhalt">
 		<a class="marke" href={start}>Dartivo</a>
+		{#if page.route.id !== '/'}
+			<a class="zurueck" href={start}><Pfeil zurueck /> Startseite</a>
+		{/if}
 		<nav aria-label="Hauptnavigation">
 			{#each links as [anker, text] (anker)}
 				<a href="{start}#{anker}">{text}</a>
@@ -40,8 +45,19 @@
 	}
 	.marke {
 		color: var(--gelb);
-		font: 900 2.25rem/1 var(--schrift-titel);
+		font: 900 2rem/1 var(--schrift-titel);
 		text-transform: uppercase;
+	}
+	.zurueck {
+		gap: 0.375rem;
+		padding-inline: 0.75rem;
+		border-radius: 4px;
+		background: var(--gelb);
+		color: var(--schwarz);
+		font-weight: 700;
+	}
+	.zurueck:hover {
+		background: var(--weiss);
 	}
 	nav {
 		display: flex;
@@ -52,17 +68,25 @@
 		text-decoration: underline;
 	}
 	@media (max-width: 22rem) {
+		.marke {
+			font-size: 1.625rem;
+		}
 		nav a {
 			font-size: 0.9375rem;
 		}
 	}
-	@media (min-width: 40rem) {
+	@media (min-width: 52rem) {
+		.marke {
+			font-size: 2.25rem;
+		}
 		.inhalt {
+			gap: 1.5rem;
 			padding-block: 0.75rem;
 		}
 		nav {
 			gap: 1.75rem;
 			width: auto;
+			margin-left: auto;
 		}
 	}
 </style>

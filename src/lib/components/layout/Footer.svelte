@@ -7,7 +7,8 @@
 
 <footer class="auf-dunkel">
 	<div class="inhalt">
-		<nav aria-label="Rechtliches">
+		<nav aria-label="Fußzeile">
+			<a href={resolve('/')}>Startseite</a>
 			<a href={resolve('/impressum')}>Impressum</a>
 			<a href={resolve('/datenschutz')}>Datenschutz</a>
 		</nav>
