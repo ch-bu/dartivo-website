@@ -1,12 +1,12 @@
 <script lang="ts">
 	import Section from '#lib/components/ui/Section.svelte';
 	import { mailto } from '#lib/data/anzeige.ts';
-	import type { Einstellungen, Gericht, Turnier } from '#lib/data/schema.ts';
+	import type { Seiteneinstellungen, Gericht, Turnier } from '#lib/data/schema.ts';
 
 	interface Props {
 		turnier: Turnier;
 		speisen: Gericht[];
-		einstellungen: Einstellungen;
+		einstellungen: Seiteneinstellungen;
 	}
 	let { turnier, speisen, einstellungen }: Props = $props();
 	const kategorien = $derived([...new Set(speisen.map((s) => s.kategorie))]);

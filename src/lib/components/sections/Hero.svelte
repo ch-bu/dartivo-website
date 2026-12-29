@@ -5,14 +5,14 @@
 	import Dartscheibe from '#lib/components/ui/Dartscheibe.svelte';
 	import { datumLang, tageBis } from '#lib/data/anzeige.ts';
 	import { bildUrl } from '#lib/data/bilder.ts';
-	import type { Einstellungen, Ort, Turnier } from '#lib/data/schema.ts';
+	import type { Seiteneinstellungen, Ort, Turnier } from '#lib/data/schema.ts';
 
 	interface Props {
 		ueberschrift: string;
 		titelbild: string | null;
 		naechstes?: Turnier;
 		orte: Ort[];
-		einstellungen: Einstellungen;
+		einstellungen: Seiteneinstellungen;
 	}
 	let { ueberschrift, titelbild, naechstes, orte, einstellungen }: Props = $props();
 	const ort = $derived(orte.find((o) => o.id === naechstes?.ort_id));

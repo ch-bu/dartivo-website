@@ -1,8 +1,8 @@
 <script lang="ts">
-	import type { Einstellungen, Turnier } from '#lib/data/schema.ts';
+	import type { Seiteneinstellungen, Turnier } from '#lib/data/schema.ts';
 	import Knopf from './Knopf.svelte';
 
-	let { turnier, einstellungen }: { turnier: Turnier; einstellungen: Einstellungen } = $props();
+	let { turnier, einstellungen }: { turnier: Turnier; einstellungen: Seiteneinstellungen } = $props();
 </script>
 
 <div>

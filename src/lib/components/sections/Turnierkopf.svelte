@@ -2,9 +2,9 @@
 	import Turnierknoepfe from '#lib/components/ui/Turnierknoepfe.svelte';
 	import Status from '#lib/components/ui/Status.svelte';
 	import { datumLang } from '#lib/data/anzeige.ts';
-	import type { Einstellungen, Ort, Turnier } from '#lib/data/schema.ts';
+	import type { Seiteneinstellungen, Ort, Turnier } from '#lib/data/schema.ts';
 
-	let { turnier, ort, einstellungen }: { turnier: Turnier; ort: Ort; einstellungen: Einstellungen } =
+	let { turnier, ort, einstellungen }: { turnier: Turnier; ort: Ort; einstellungen: Seiteneinstellungen } =
 		$props();
 
 	const fakten = $derived([

@@ -148,6 +148,9 @@ export const tabs = {
 /** Zusätzliche Spalte in allen Tabs, die Zeilen vorübergehend verbergen können. */
 export const AUSBLENDEN = 'Ausblenden';
 
+const RECHTSTEXT =
+	'Platzhalter: Dieser Text folgt, sobald die Angaben des Veranstalters vorliegen.';
+
 /**
  * Tab „Allgemein“: feste Zeilen, hier als Felder. `standard` gilt, solange die Zeile
  * in der Tabelle fehlt. Steht sie dort mit leerem Wert, bleibt das Feld leer.
@@ -175,7 +178,9 @@ export const angaben: Record<
 	darthelfer: {
 		name: 'Text Darthelfer-Knopf',
 		standard: 'Teilnehmerübersicht bei Darthelfer (öffnet 3 Wochen vor Turnierbeginn)'
-	}
+	},
+	impressum: { name: 'Impressum', standard: RECHTSTEXT },
+	datenschutz: { name: 'Datenschutz', standard: RECHTSTEXT }
 };
 export const einstellungenSchema = z.object({
 	email: optional(z.email('ist keine gültige E-Mail-Adresse')),
@@ -187,7 +192,9 @@ export const einstellungenSchema = z.object({
 	entwurf: z.enum(['ja', 'nein'], 'muss ja oder nein sein').transform((wert) => wert === 'ja'),
 	ueberschrift: text,
 	einleitung: text,
-	darthelfer: text
+	darthelfer: text,
+	impressum: text,
+	datenschutz: text
 });
 
 export type TabName = keyof typeof tabs;
@@ -203,6 +210,8 @@ export type Anmeldestand = Zeilen['anmeldungen'][number];
 export type Gericht = Zeilen['essen'][number];
 export type FaqEintrag = Zeilen['fragen'][number];
 export type Einstellungen = z.infer<typeof einstellungenSchema>;
+/** Ohne die langen Rechtstexte, die nur auf ihrer eigenen Seite gebraucht werden. */
+export type Seiteneinstellungen = Omit<Einstellungen, 'impressum' | 'datenschutz'>;
 
 /** Was der Sync schreibt und die Seiten lesen. */
 export interface Inhalte {

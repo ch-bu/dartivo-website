@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Section from '#lib/components/ui/Section.svelte';
-	import type { Einstellungen } from '#lib/data/schema.ts';
+	import type { Seiteneinstellungen } from '#lib/data/schema.ts';
 
-	let { einstellungen }: { einstellungen: Einstellungen } = $props();
+	let { einstellungen }: { einstellungen: Seiteneinstellungen } = $props();
 	const kanaele = $derived(
 		[
 			['WhatsApp-Kanal', einstellungen.whatsapp],

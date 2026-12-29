@@ -1,11 +1,12 @@
 <script lang="ts">
-	import Section from '#lib/components/ui/Section.svelte';
+	import Rechtstext from '#lib/components/sections/Rechtstext.svelte';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 </script>
 
 <svelte:head>
 	<title>Datenschutz – Dartivo</title>
 </svelte:head>
 
-<Section id="datenschutz" titel="Datenschutz">
-	<p>Platzhalter: Dieser Text folgt, sobald die Angaben des Veranstalters vorliegen.</p>
-</Section>
+<Rechtstext id="datenschutz" titel="Datenschutz" text={data.text} />
