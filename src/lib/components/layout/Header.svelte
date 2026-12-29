@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import Pfeil from '#lib/components/ui/Pfeil.svelte';
 
+	let { marke }: { marke: string } = $props();
 	const start = resolve('/');
 	const links = [
 		['turniere', 'Turniere'],
@@ -13,7 +14,7 @@
 
 <header class="auf-dunkel">
 	<div class="inhalt">
-		<a class="marke" href={start}>Dartivo</a>
+		<a class="marke" href={start}>{marke}</a>
 		{#if page.route.id !== '/'}
 			<a class="zurueck" href={start}><Pfeil zurueck /> Startseite</a>
 		{/if}

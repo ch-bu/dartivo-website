@@ -12,7 +12,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.turnier.name} – Dartivo</title>
+	<title>{data.turnier.name} – {data.einstellungen.marke}</title>
 	<meta name="description" content="{data.turnier.name}: Termin, Ablauf, Anmeldung und Anfahrt." />
 </svelte:head>
 

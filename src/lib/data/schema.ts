@@ -208,7 +208,8 @@ export const angaben: Record<
 		standard: 'Teilnehmerübersicht bei Darthelfer (öffnet 3 Wochen vor Turnierbeginn)'
 	},
 	impressum: { name: 'Impressum', standard: RECHTSTEXT },
-	datenschutz: { name: 'Datenschutz', standard: RECHTSTEXT }
+	datenschutz: { name: 'Datenschutz', standard: RECHTSTEXT },
+	marke: { name: 'Name der Webseite', standard: 'Dartivo.Events' }
 };
 export const einstellungenSchema = z.object({
 	email: optional(z.email('ist keine gültige E-Mail-Adresse')),
@@ -222,7 +223,8 @@ export const einstellungenSchema = z.object({
 	einleitung: text,
 	darthelfer: text,
 	impressum: text,
-	datenschutz: text
+	datenschutz: text,
+	marke: z.string().transform((wert) => wert || 'Dartivo.Events')
 });
 
 export type TabName = keyof typeof tabs;

@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-	<title>Datenschutz – Dartivo</title>
+	<title>Datenschutz – {data.einstellungen.marke}</title>
 </svelte:head>
 
 <Rechtstext id="datenschutz" titel="Datenschutz" text={data.text} />

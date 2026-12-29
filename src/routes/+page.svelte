@@ -13,7 +13,7 @@
 </script>
 
 <svelte:head>
-	<title>Dartivo – {ueberschrift}</title>
+	<title>{data.einstellungen.marke} – {ueberschrift}</title>
 	<meta name="description" content={data.einstellungen.einleitung ?? `${ueberschrift}: Termine, Anmeldung und Infos.`} />
 </svelte:head>
 

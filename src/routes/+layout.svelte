@@ -16,6 +16,6 @@
 </svelte:head>
 
 {#if data.einstellungen.entwurf}<Entwurfshinweis />{/if}
-<Header />
+<Header marke={data.einstellungen.marke} />
 <main>{@render children()}</main>
 <Footer stand={data.stand} />

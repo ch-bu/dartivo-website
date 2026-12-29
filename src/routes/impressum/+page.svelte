@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-	<title>Impressum – Dartivo</title>
+	<title>Impressum – {data.einstellungen.marke}</title>
 </svelte:head>
 
 <Rechtstext id="impressum" titel="Impressum" text={data.text} />
