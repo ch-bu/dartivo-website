@@ -148,15 +148,30 @@ export const tabs = {
 /** Zusätzliche Spalte in allen Tabs, die Zeilen vorübergehend verbergen können. */
 export const AUSBLENDEN = 'Ausblenden';
 
-/** Tab „Allgemein“: feste Zeilen, hier als Felder. */
-export const angaben = {
-	email: 'E-Mail',
-	telefon: 'Telefon',
-	whatsapp: 'WhatsApp-Kanal',
-	instagram: 'Instagram',
-	facebook: 'Facebook',
-	hinweis: 'Hinweis auf der Startseite',
-	entwurf: 'Entwurfshinweis anzeigen'
+/**
+ * Tab „Allgemein“: feste Zeilen, hier als Felder. `standard` gilt, solange die Zeile
+ * in der Tabelle fehlt. Steht sie dort mit leerem Wert, bleibt das Feld leer.
+ */
+export const angaben: Record<
+	keyof typeof einstellungenSchema.shape,
+	{ name: string; standard?: string }
+> = {
+	email: { name: 'E-Mail' },
+	telefon: { name: 'Telefon' },
+	whatsapp: { name: 'WhatsApp-Kanal' },
+	instagram: { name: 'Instagram' },
+	facebook: { name: 'Facebook' },
+	hinweis: { name: 'Hinweis auf der Startseite' },
+	entwurf: { name: 'Entwurfshinweis anzeigen' },
+	ueberschrift: {
+		name: 'Startseite Überschrift',
+		standard: 'Steeldart-Turniere für Hobby- und Ligaspieler'
+	},
+	einleitung: {
+		name: 'Startseite Einleitung',
+		standard:
+			'Steeldart-Turnier in Burgau auf 20 Boards mit gutem Essen und Trinken, Musik und jeder Menge Gaudi.'
+	}
 };
 export const einstellungenSchema = z.object({
 	email: optional(z.email('ist keine gültige E-Mail-Adresse')),
@@ -165,8 +180,10 @@ export const einstellungenSchema = z.object({
 	instagram: optional(link),
 	facebook: optional(link),
 	hinweis: text,
-	entwurf: z.enum(['ja', 'nein'], 'muss ja oder nein sein').transform((wert) => wert === 'ja')
-}) satisfies z.ZodObject<Record<keyof typeof angaben, z.ZodType>>;
+	entwurf: z.enum(['ja', 'nein'], 'muss ja oder nein sein').transform((wert) => wert === 'ja'),
+	ueberschrift: text,
+	einleitung: text
+});
 
 export type TabName = keyof typeof tabs;
 export type Zeilen = { [T in TabName]: z.infer<(typeof tabs)[T]['schema']>[] };

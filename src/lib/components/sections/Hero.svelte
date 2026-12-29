@@ -26,6 +26,7 @@
 	<div class="inhalt">
 		<div class="text">
 			<h1>{ueberschrift}</h1>
+			{#if einstellungen.einleitung}<p class="einleitung">{einstellungen.einleitung}</p>{/if}
 			{#if einstellungen.hinweis}<p class="hinweis">{einstellungen.hinweis}</p>{/if}
 			{#if naechstes}
 				<div class="naechstes">
@@ -56,13 +57,18 @@
 		position: relative;
 		padding-top: 2rem;
 	}
+	.einleitung {
+		margin-top: 1rem;
+		font-size: 1.1875rem;
+		white-space: pre-line;
+	}
 	.hinweis {
 		margin-top: 1rem;
 		color: var(--gelb);
 		font-weight: 650;
 	}
 	h1 {
-		font-size: clamp(3.25rem, 14vw, 5.5rem);
+		font-size: clamp(3rem, 13vw, 5rem);
 	}
 	.naechstes {
 		margin-block: 1.75rem 1.5rem;

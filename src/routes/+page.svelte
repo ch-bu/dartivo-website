@@ -6,12 +6,15 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-	const ueberschrift = $derived(data.ortsnamen ? `Steeldart in ${data.ortsnamen}` : 'Steeldart');
+	const ueberschrift = $derived(
+		data.einstellungen.ueberschrift ??
+			(data.ortsnamen ? `Steeldart in ${data.ortsnamen}` : 'Steeldart')
+	);
 </script>
 
 <svelte:head>
 	<title>Dartivo – {ueberschrift}</title>
-	<meta name="description" content="{ueberschrift}: Termine, Anmeldung und Infos zu den Turnieren von Dartivo." />
+	<meta name="description" content={data.einstellungen.einleitung ?? `${ueberschrift}: Termine, Anmeldung und Infos.`} />
 </svelte:head>
 
 <Hero

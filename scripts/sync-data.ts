@@ -98,16 +98,16 @@ function pruefe<T extends TabName>(
 
 function pruefeEinstellungen(zeilen: Zeilen['allgemein'], fehler: Fehler) {
 	const werte = Object.fromEntries(
-		Object.entries(angaben).map(([feld, name]) => [
+		Object.entries(angaben).map(([feld, { name, standard = '' }]) => [
 			feld,
-			zeilen.find((z) => z.angabe === name)?.wert ?? ''
+			zeilen.find((z) => z.angabe === name)?.wert ?? standard
 		])
 	);
 	const geprueft = einstellungenSchema.safeParse(werte);
 	if (geprueft.success) return geprueft.data;
 	for (const { path, message } of geprueft.error.issues) {
 		const feld = path[0] as keyof typeof angaben;
-		fehler.add(`Tab „Allgemein“, ${angaben[feld]}: „${werte[feld]}“ ${message}.`);
+		fehler.add(`Tab „Allgemein“, ${angaben[feld].name}: „${werte[feld]}“ ${message}.`);
 	}
 }
 
