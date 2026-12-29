@@ -12,11 +12,14 @@ import type { DriveDatei, Google } from './google.ts';
 
 const ziel = new URL('../static/images/generiert/', import.meta.url);
 const FOTO: ResizeOptions = { width: 1600, height: 1600 };
+const TITELBILD: ResizeOptions = { width: 1400, height: 1400 };
 const LOGO: ResizeOptions = { width: 600, height: 400 };
 const MAX_FOTOS = 12;
 
 const istBild = (datei: DriveDatei) => datei.mimeType.startsWith('image/');
 const istOrdner = (datei: DriveDatei) => datei.mimeType === 'application/vnd.google-apps.folder';
+/** „dartivo_website_quadrat_….png“ im Ordner „Partner-Logos“ */
+const istTitelbild = (datei: DriveDatei) => kennung(datei.name).startsWith('dartivo-website');
 const ohneEndung = (name: string) => name.replace(/\.[a-z0-9]{2,5}$/i, '');
 
 export const leereBilder = () => rm(ziel, { recursive: true, force: true });
@@ -90,13 +93,20 @@ export async function holeFotos(
 	return fotos;
 }
 
-/** Liefert je Partner den Pfad zum Logo. */
+/** Liefert je Partner den Pfad zum Logo und das Titelbild der Startseite. */
 export async function holeLogos(google: Google, ordnerId: string | undefined, partner: string[]) {
 	const logos = new Map<string, string>();
-	if (!ordnerId) return logos;
+	if (!ordnerId) return { logos, titelbild: null };
+	const bilder = (await google.liste(ordnerId)).filter(istBild);
+
+	// Das quadratische Format passt am besten in das Layout
+	const titelbilder = bilder.filter(istTitelbild);
+	const datei = titelbilder.find((b) => b.name.includes('quadrat')) ?? titelbilder[0];
+	const titelbild = datei ? await speichere(google, datei, 'titelbild', TITELBILD) : null;
+
 	const namen = partner.map(kennung);
 	const passend = new Map<string, DriveDatei>();
-	for (const datei of (await google.liste(ordnerId)).filter(istBild)) {
+	for (const datei of bilder.filter((b) => !istTitelbild(b))) {
 		const name = kennung(ohneEndung(datei.name));
 		if (namen.includes(name)) passend.set(name, datei);
 		else console.warn(`Partner-Logos: Zur Datei „${datei.name}“ gibt es keinen Partner in der Tabelle.`);
@@ -106,5 +116,5 @@ export async function holeLogos(google: Google, ordnerId: string | undefined, pa
 			logos.set(name, await speichere(google, datei, `partner/${name}`, LOGO));
 		})
 	);
-	return logos;
+	return { logos, titelbild };
 }

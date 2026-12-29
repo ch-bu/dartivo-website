@@ -208,6 +208,8 @@ export interface Inhalte {
 	essen: Gericht[];
 	fragen: FaqEintrag[];
 	einstellungen: Einstellungen;
+	/** Bild auf der Startseite, ohne Datei erscheint die gezeichnete Dartscheibe. */
+	titelbild: string | null;
 	/** Tag des Syncs, z. B. 2026-12-26 */
 	stand: string;
 }

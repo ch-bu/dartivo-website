@@ -165,12 +165,12 @@ async function main() {
 
 	await leereBilder();
 	const unterordner = (name: string) => imOrdner.find((d) => d.name.trim() === name)?.id;
-	const [fotos, logos] = google
+	const [fotos, { logos, titelbild }] = google
 		? await Promise.all([
 				holeFotos(google, unterordner('Orte'), zeilen.orte.map((o) => o.id), zeilen.turniere),
 				holeLogos(google, unterordner('Partner-Logos'), zeilen.partner.map((p) => p.name))
 			])
-		: [{ orte: new Map<string, string[]>(), events: new Map<string, string[]>() }, new Map<string, string>()];
+		: [{ orte: new Map<string, string[]>(), events: new Map<string, string[]>() }, { logos: new Map<string, string>(), titelbild: null }];
 
 	const { anmeldungen, essen, fragen } = zeilen;
 	const inhalte: Inhalte = {
@@ -182,13 +182,14 @@ async function main() {
 		fragen,
 		// Ohne Google sind es immer Beispieldaten.
 		einstellungen: { ...einstellungen, entwurf: einstellungen.entwurf || !google },
+		titelbild,
 		stand: new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' })
 	};
 	await mkdir(zielordner, { recursive: true });
 	await writeFile(new URL('inhalte.json', zielordner), JSON.stringify(inhalte, null, '\t') + '\n');
 
 	const anzahl = tabNamen.map((t) => `${tabs[t].titel} ${zeilen[t].length}`).join(', ');
-	const bilder = [...fotos.orte.values(), ...fotos.events.values()].flat().length + logos.size;
+	const bilder = [...fotos.orte.values(), ...fotos.events.values()].flat().length + logos.size + (titelbild ? 1 : 0);
 	console.log(`Inhalte aus ${google ? 'Google Drive' : 'data/vorlage'}: ${anzahl}, Bilder ${bilder}`);
 }
 

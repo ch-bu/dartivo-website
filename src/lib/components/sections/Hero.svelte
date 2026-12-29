@@ -4,15 +4,17 @@
 	import Turnierknoepfe from '#lib/components/ui/Turnierknoepfe.svelte';
 	import Dartscheibe from '#lib/components/ui/Dartscheibe.svelte';
 	import { datumLang, tageBis } from '#lib/data/anzeige.ts';
+	import { bildUrl } from '#lib/data/bilder.ts';
 	import type { Einstellungen, Ort, Turnier } from '#lib/data/schema.ts';
 
 	interface Props {
 		ueberschrift: string;
+		titelbild: string | null;
 		naechstes?: Turnier;
 		orte: Ort[];
 		einstellungen: Einstellungen;
 	}
-	let { ueberschrift, naechstes, orte, einstellungen }: Props = $props();
+	let { ueberschrift, titelbild, naechstes, orte, einstellungen }: Props = $props();
 	const ort = $derived(orte.find((o) => o.id === naechstes?.ort_id));
 
 	// Erst im Browser rechnen, damit der Wert nicht vom letzten Build stammt.
@@ -43,7 +45,13 @@
 				<Turnierknoepfe turnier={naechstes} {einstellungen} />
 			{/if}
 		</div>
-		<div class="scheibe"><Dartscheibe /></div>
+		<div class={['scheibe', { foto: titelbild }]}>
+			{#if titelbild}
+				<img src={bildUrl(titelbild)} alt="Brennende Dartscheibe von Dartivo" fetchpriority="high" />
+			{:else}
+				<Dartscheibe />
+			{/if}
+		</div>
 	</div>
 </div>
 
@@ -98,6 +106,19 @@
 		margin: 2.5rem -9% 0;
 		overflow: hidden;
 	}
+	.foto {
+		width: calc(100% + 2 * var(--rand));
+		height: auto;
+		margin: 1rem calc(-1 * var(--rand)) 0;
+	}
+	img {
+		display: block;
+		width: 100%;
+		height: auto;
+		/* Das Schwarz des Bildes verschwindet im Hintergrund, die Flammen laufen weich aus */
+		mix-blend-mode: lighten;
+		mask-image: radial-gradient(closest-side, #000 88%, transparent);
+	}
 	@media (min-width: 52rem) {
 		.inhalt {
 			padding-block: clamp(2.5rem, 5vw, 4rem);
@@ -118,6 +139,10 @@
 			margin: 0;
 			overflow: visible;
 			transform: translateY(-50%);
+		}
+		.foto {
+			left: 50%;
+			width: min(46rem, 52vw);
 		}
 	}
 </style>

@@ -13,6 +13,7 @@ Dartivo Neu/              Ordner in Google Drive
 │   └── Buch/             Bilder der Halle, direkt im Ordner
 │       └── 2. Buchi Pally Dartturnier/   Bilder des Events
 └── Partner-Logos/        Datei heißt wie der Partner, z. B. „Metzgerei Thoma.png“
+                          „dartivo_website_…“ ist das Titelbild der Startseite
 ```
 
 1. Inhalte in der Tabelle oder in den Ordnern ändern. Wie das geht, steht im Tab „Anleitung“.

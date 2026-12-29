@@ -19,6 +19,7 @@
 
 <Hero
 	{ueberschrift}
+	titelbild={data.titelbild}
 	naechstes={data.kommende[0]}
 	orte={data.orte}
 	einstellungen={data.einstellungen}
